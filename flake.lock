@@ -70,26 +70,6 @@
         "type": "github"
       }
     },
-    "artcraft": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795637134,
-        "narHash": "sha256-TsVAqJWGmhChQFHIBDj3gkGq/2q5/r8tMT65OLeZXN0=",
-        "owner": "devitek",
-        "repo": "artcraft-nixos",
-        "rev": "cf9c1187ef463a4ee5e6c46f9536b5334e681059",
-        "type": "github"
-      },
-      "original": {
-        "owner": "devitek",
-        "repo": "artcraft-nixos",
-        "type": "github"
-      }
-    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -1530,7 +1510,6 @@
       "inputs": {
         "agent-reach-src": "agent-reach-src",
         "amane": "amane",
-        "artcraft": "artcraft",
         "bunny-yazi": "bunny-yazi",
         "caveman-plugin": "caveman-plugin",
         "claude-code-nix": "claude-code-nix",
