@@ -122,6 +122,22 @@ def ebay(query):
                f"${item['price']['value']} + ${shipping} shipping", "shipped")
 
 
+def amazon(query):
+    # Amazon Resale (used and open-box) search; its cards show the used offer price.
+    page = fetch("https://www.amazon.com/s?" + urllib.parse.urlencode({"k": query, "i": "warehouse-deals", "s": "date-desc-rank"}))
+    cards = page.split('<div role="listitem" data-asin="')[1:]
+    # A bot check still returns 200, so an empty result is the only failure signal.
+    if not cards:
+        raise ValueError("no results on the page")
+    for card in cards:
+        asin = card.split('"', 1)[0]
+        title = re.search(r'<h2[^>]*aria-label="([^"]*)"', card)
+        price = re.search(r"\$[\d,]+(?:\.\d\d)?", card)
+        if asin and title:
+            yield (f"https://www.amazon.com/dp/{asin}", html.unescape(title.group(1)),
+                   price.group(0) if price else "?", "shipped")
+
+
 sources = [(f"OfferUp '{q}'", offerup, q) for q in QUERIES]
 sources += [(f"Facebook '{q}'", facebook, "search?" + urllib.parse.urlencode({"query": q, "sortBy": "creation_time_descend"})) for q in QUERIES]
 # The computers category holds laptops, desktops and parts whatever their titles say.
@@ -129,6 +145,7 @@ sources += [("Facebook computers", facebook, "computers?sortBy=creation_time_des
 sources += [(f"Craigslist {c}", craigslist, c) for c in CRAIGSLIST_CATEGORIES]
 sources += [("Slickdeals", slickdeals, None)]
 sources += [(f"eBay '{q}'", ebay, q) for q in QUERIES]
+sources += [(f"Amazon '{q}'", amazon, q) for q in QUERIES]
 listings = {}
 for name, source, arg in sources:
     try:

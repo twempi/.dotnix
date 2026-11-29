@@ -5,6 +5,7 @@
       vectorcraft
       pdfcraft
       lightcraft
+      cadcraft
     ];
   };
 }

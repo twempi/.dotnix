@@ -103,11 +103,12 @@
       });
     };
 
-    # The desktop gateway's systemd unit starts Python without the CLI wrapper.
+    # The generated gateway command uses python -I, which ignores the wrapper's PYTHONPATH.
     xdg.configFile."systemd/user/hermes-gateway.service.d/hindsight.conf" = lib.mkIf config.programs.hermes-agent.desktop.enable {
       text = ''
         [Service]
-        Environment="PYTHONPATH=${hindsightClient}/${hermesPython.sitePackages}"
+        ExecStart=
+        ExecStart=${config.home.profileDirectory}/bin/hermes gateway run
       '';
     };
 
