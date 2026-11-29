@@ -4,6 +4,7 @@
       photocraft
       vectorcraft
       pdfcraft
+      lightcraft
     ];
   };
 }
