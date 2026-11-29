@@ -103,6 +103,14 @@
       });
     };
 
+    # The desktop gateway's systemd unit starts Python without the CLI wrapper.
+    xdg.configFile."systemd/user/hermes-gateway.service.d/hindsight.conf" = lib.mkIf config.programs.hermes-agent.desktop.enable {
+      text = ''
+        [Service]
+        Environment="PYTHONPATH=${hindsightClient}/${hermesPython.sitePackages}"
+      '';
+    };
+
     home.file = {
       ".hermes/plugins/rea".source = "${reaPlugins}/rea";
       ".hermes/plugins/memory-wiki".source = "${memoryWikiPlugins}/memory-wiki";
