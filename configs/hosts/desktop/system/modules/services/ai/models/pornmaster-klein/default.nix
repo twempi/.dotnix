@@ -1,5 +1,6 @@
 {
-  flake.modules.nixos.desktop-comfyui = {
+  # Retain the FLUX setup without provisioning it with the default Qwen workflow.
+  flake.modules.nixos.desktop-comfyui-flux = {
     config,
     lib,
     pkgs,

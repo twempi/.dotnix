@@ -10,7 +10,7 @@ import time
 import urllib.parse
 import urllib.request
 
-USER_AGENT = "declarative-comfyui-flux/1.0"
+USER_AGENT = "declarative-comfyui/1.0"
 
 
 def request(url, headers=None):
@@ -121,7 +121,7 @@ def main(config_path):
     pending.write_text(json.dumps(receipt, indent=2) + "\n")
     pending.chmod(0o640)
     os.replace(pending, root / "model-receipt.json")
-    print("ALL MODEL FILES VERIFIED AND READY. Refresh ComfyUI, then load flux-klein-starter.json.", flush=True)
+    print("ALL MODEL FILES VERIFIED AND READY. Refresh ComfyUI, then open the desired workflow.", flush=True)
 
 
 if __name__ == "__main__":

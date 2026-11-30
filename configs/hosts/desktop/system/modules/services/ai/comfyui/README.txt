@@ -1,13 +1,37 @@
-COMFYUI + FLUX ON NIXOS (RTX 4070 TI SUPER)
+COMFYUI + QWEN-IMAGE-2.1-TURBO ON DESKTOP
+
+The desktop-comfyui import in configs/hosts/desktop/default.nix is commented
+out. If enabled in a future generation, ai/models/qwen-image/default.nix
+provisions the INT8 Turbo diffusion model, INT8 text encoder, and VAE from a
+pinned Comfy-Org revision, using the existing verified downloader.
+
+  journalctl -fu comfyui-qwen-models.service
+  comfyui-qwen-check
+
+After the download is verified, open http://localhost:8188 and load the managed
+qwen-image-turbo-edit workflow, or open /etc/comfyui/qwen-image-turbo-edit.json.
+Upload the original in Load Image, write the edit instruction, and queue it.
+The workflow starts with a 1024 resolution budget, uses Turbo's eight-step
+schedule, and omits the optional prompt enhancer. Save edited copies under a
+new name; ComfyUI replaces the managed copy at startup. The checker validates
+loader choices only, not workflow execution or VRAM use. Unload other models
+if VRAM is tight.
+
+Workflow source: Comfy-Org/workflow_templates at
+5a0d3d5fe921e72d3dfcaa6627f45ee95bacd150. Existing FLUX weights and user
+workflows are not deleted. The FLUX model module is retained separately as
+desktop-comfyui-flux and is not imported.
+
+LEGACY FLUX NOTES (not the current setup)
 
 Files:
   ai/comfyui/default.nix                    the ComfyUI service (desktop-comfyui)
   ai/models/pornmaster-klein/default.nix   model download, workflows, checker
-                                            (also desktop-comfyui)
+                                            (desktop-comfyui-flux)
 
 The comfyui-nix flake input is in flake.nix and keeps its own nixpkgs lock.
-desktop-comfyui is imported in configs/hosts/desktop/default.nix. Activate
-with nrs. Home Manager does not manage this service.
+These instructions only apply to the former FLUX setup. Home Manager does not
+manage this service.
 
 1. WATCH THE MODEL DOWNLOAD
 

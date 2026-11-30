@@ -20,15 +20,16 @@ HEADERS = {
     "Sec-Fetch-User": "?1",
     "Upgrade-Insecure-Requests": "1",
 }
-# Search area: Northridge. OfferUp reads it from this cookie, else guesses from the IP.
-LATITUDE, LONGITUDE = 34.2283, -118.5368
+# Search area: San Luis Obispo. OfferUp reads it from this cookie, else guesses from the IP.
+LATITUDE, LONGITUDE = 35.2828, -120.6596
 OFFERUP_LOCATION = urllib.parse.quote(json.dumps({
-    "city": "Northridge", "state": "CA", "zipCode": "91324",
+    "city": "San Luis Obispo", "state": "CA", "zipCode": "93401",
     "latitude": LATITUDE, "longitude": LONGITUDE, "source": "manual",
 }))
-RADIUS_MILES = 15
-# Logged out, Facebook ignores the radius and has no Northridge page, so it covers greater LA.
-FACEBOOK_CITY = "la"
+# Wide enough to reach Paso Robles and Santa Maria from SLO.
+RADIUS_MILES = 30
+# Facebook's San Luis Obispo page ID; logged out, Facebook ignores the radius. An unknown slug falls back to IP location.
+FACEBOOK_CITY = "113468615330042"
 # Broad terms; the agent filters out the noise they bring in.
 QUERIES = ["laptop", "desktop", "gaming pc", "pc parts", "computer parts"]
 CRAIGSLIST_CATEGORIES = ["sya", "syp"]  # computers, computer parts
@@ -57,7 +58,7 @@ def div_text(item, name):
 
 def craigslist(category):
     params = urllib.parse.urlencode({"cat": category, "lat": LATITUDE, "lon": LONGITUDE, "search_distance": RADIUS_MILES})
-    page = fetch("https://www.craigslist.org/search/area/losangeles?" + params)
+    page = fetch("https://www.craigslist.org/search/area/slo?" + params)
     for item in page.split('<li class="cl-static-search-result"')[1:]:
         yield (re.search(r'href="([^"]+)"', item).group(1),
                div_text(item, "title"), div_text(item, "price"), div_text(item, "location"))

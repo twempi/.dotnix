@@ -17,6 +17,32 @@
       rev = "e7a218f26db88426ab3e7376f0e000b6e356f5e7";
       hash = "sha256-zDjiWUVmWUPAyasy74mUuh+d/dpBi1SBh7GZvuTjxcI=";
     };
+    humanizerSrc = pkgs.fetchFromGitHub {
+      owner = "blader";
+      repo = "humanizer";
+      rev = "b48c832f0f809c1b5658edbb838c2521b72f2413";
+      hash = "sha256-brVRFNvqMttKMZdlxrgmU01VOlxbyU6zQ8zd6qT4eZ8=";
+    };
+    # Upstream ships a standalone skill, not a Hermes plugin.
+    humanizerPlugin = pkgs.runCommand "hermes-humanizer-4.0.0" {} ''
+      mkdir -p "$out/skills/humanizer"
+      cp ${humanizerSrc}/SKILL.md "$out/skills/humanizer/"
+      cp ${humanizerSrc}/LICENSE "$out/"
+      cat > "$out/plugin.yaml" <<'EOF'
+      name: humanizer
+      version: 4.0.0
+      description: Upstream Humanizer writing skill by blader.
+      provides_skills:
+        - humanizer
+      EOF
+      cat > "$out/__init__.py" <<'EOF'
+      from pathlib import Path
+
+
+      def register(ctx):
+          ctx.register_skill("humanizer", Path(__file__).parent / "skills/humanizer/SKILL.md")
+      EOF
+    '';
     # The Hermes plugin and its HTTP client; keep in step with the t480s-hindsight server image.
     hindsightSrc = pkgs.fetchFromGitHub {
       owner = "vectorize-io";
@@ -90,7 +116,7 @@
         web.extract_backend = "firecrawl";
 
         # Plugins are opt-in. This list replaces one written by `hermes plugins enable`.
-        plugins.enabled = ["ponytail"];
+        plugins.enabled = ["ponytail" "humanizer"];
       };
 
       # Hermes reads SOUL.md from HERMES_HOME. Replaced on every activation.
@@ -114,6 +140,7 @@
 
     home.file = {
       ".hermes/plugins/rea".source = "${reaPlugins}/rea";
+      ".hermes/plugins/humanizer".source = humanizerPlugin;
       ".hermes/plugins/memory-wiki".source = "${memoryWikiPlugins}/memory-wiki";
       # Injects the ponytail ruleset before each model call, like the Claude Code and Codex hooks.
       ".hermes/plugins/ponytail".source = inputs.ponytail-plugin;
