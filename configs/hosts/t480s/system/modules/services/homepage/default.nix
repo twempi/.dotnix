@@ -57,6 +57,12 @@
                 icon = "vaultwarden.png";
               };
             }
+            {
+              KalshiBot = {
+                href = url "kalshi-trader" 8787;
+                icon = "kalshi.png";
+              };
+            }
           ];
         }
       ];
