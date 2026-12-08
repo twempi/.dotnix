@@ -1,5 +1,8 @@
-{
-  flake.modules.nixos.wayland = {pkgs, ...}: {
+{inputs, ...}: {
+  flake.modules.nixos.wayland = {pkgs, ...}: let
+    # Session-specific portal files override `common`, so each session gets the FileChooser entry.
+    lucioleFileChooser = {"org.freedesktop.impl.portal.FileChooser" = ["luciole" "gtk"];};
+  in {
     programs.xwayland.enable = true;
 
     environment.sessionVariables = {
@@ -21,9 +24,13 @@
         enable = true;
         xdgOpenUsePortal = true;
         config.common.default = ["gtk"];
+        config.hyprland = lucioleFileChooser;
+        config.sway = lucioleFileChooser;
+        # extraPortals are also installed system-wide, so this installs Luciole itself.
         extraPortals = with pkgs; [
           xdg-desktop-portal-gtk
           xdg-desktop-portal-wlr
+          inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
         ];
       };
     };

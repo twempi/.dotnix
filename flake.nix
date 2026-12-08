@@ -130,6 +130,14 @@
     };
 
     comfyui-nix.url = "github:utensils/comfyui-nix";
+
+    ik-llama-cpp-src = {
+      url = "github:ikawrakow/ik_llama.cpp";
+      flake = false;
+    };
+
+    # The cachix branch tracks the latest commit noctalia.cachix.org has built; no nixpkgs follows so it hits that cache.
+    luciole.url = "github:noctalia-dev/luciole/cachix";
   };
 
   outputs = inputs:

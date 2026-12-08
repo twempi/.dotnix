@@ -82,7 +82,7 @@
         _var = "${uwsmApp} ${pkgs.kitty}/bin/kitty -e ${pkgs.yazi}/bin/yazi";
       };
       explorer2 = {
-        _var = "${uwsmApp} ${pkgs.nautilus}/bin/nautilus";
+        _var = "${uwsmApp} luciole";
       };
       notes = {
         _var = "${uwsmApp} ${pkgs.obsidian}/bin/obsidian";

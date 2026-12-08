@@ -979,6 +979,22 @@
         "type": "github"
       }
     },
+    "ik-llama-cpp-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796663373,
+        "narHash": "sha256-qLHbgmNeSxoMykK+t056QUcabj+irLuAgugBWiqoeQY=",
+        "owner": "ikawrakow",
+        "repo": "ik_llama.cpp",
+        "rev": "acb18b1da8df7cbaf76203da4d7a28c0574883e7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ikawrakow",
+        "repo": "ik_llama.cpp",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -1022,6 +1038,25 @@
       "original": {
         "owner": "twempi",
         "repo": "kalshi-trader",
+        "type": "github"
+      }
+    },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_4"
+      },
+      "locked": {
+        "lastModified": 1796698638,
+        "narHash": "sha256-YUAyY402e7BPijIbRventHb/jzKlikEGnNptJ/aCE0U=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "4399c6ca297478292e8ce2de66490bdfb1195f11",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "ref": "cachix",
+        "repo": "luciole",
         "type": "github"
       }
     },
@@ -1305,6 +1340,19 @@
     "nixpkgs_4": {
       "locked": {
         "lastModified": 1796087880,
+        "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
+    "nixpkgs_5": {
+      "locked": {
+        "lastModified": 1796087880,
         "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "nixos",
         "repo": "nixpkgs",
@@ -1521,13 +1569,15 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "hyprland": "hyprland",
+        "ik-llama-cpp-src": "ik-llama-cpp-src",
         "import-tree": "import-tree",
+        "luciole": "luciole",
         "milli-nvim": "milli-nvim",
         "nix-minecraft": "nix-minecraft",
         "nixWrapperModules": "nixWrapperModules",
         "nixcord": "nixcord",
         "nixos-hardware": "nixos-hardware",
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": "nixpkgs_5",
         "nixpkgs-stable": "nixpkgs-stable",
         "pi": "pi",
         "ponytail-plugin": "ponytail-plugin",

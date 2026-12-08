@@ -50,7 +50,7 @@
           "audio/wav" = ["mpv.desktop"];
 
           # File manager
-          "inode/directory" = ["org.gnome.Nautilus.desktop"];
+          "inode/directory" = ["dev.noctalia.luciole.desktop"];
 
           # Documents
           "application/pdf" = ["org.pwmt.zathura.desktop"];

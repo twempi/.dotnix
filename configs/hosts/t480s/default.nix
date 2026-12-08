@@ -37,6 +37,7 @@ in {
       t480s-kalshi-trader
       t480s-hermes-agent
       t480s-hindsight
+      t480s-homepage
     ];
 
     home-manager.users.edward.imports = [homeManager.t480s];

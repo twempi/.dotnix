@@ -27,6 +27,7 @@ in {
       desktop-polkit
       desktop-openrgb
       desktop-gesturelight
+      desktop-llama-cpp
       # desktop-ollama
       # desktop-open-webui
       # desktop-comfyui
