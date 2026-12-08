@@ -12,6 +12,8 @@
           pkgs.umu-launcher
         ];
       })
+      mangohud
+      heroic
     ];
 
     programs.steam = {
@@ -19,7 +21,10 @@
       remotePlay.openFirewall = true;
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
+      extraCompatPackages = with pkgs; [proton-ge-bin proton-cachyos-bin];
     };
+
+    programs.gamescope.enable = true;
 
     programs.gamemode = {
       enable = true;

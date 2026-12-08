@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.desktop-optimizations = {pkgs, ...}: {
+  flake.modules.nixos.desktop-optimizations = {
     # Optimizations
     boot = {
       kernelModules = ["ntsync"];
@@ -10,6 +10,7 @@
         "amd_pstate=active"
         "amd_prefcore=enable"
         "amd_dynamic_epp=disable"
+        "preempt=full"
       ];
       kernel.sysctl = {
         "vm.swappiness" = 10;
@@ -24,14 +25,10 @@
 
     services = {
       irqbalance.enable = true;
-      # Disabled for idle-freeze stability testing; restore after a stable test period.
-      /*
-      scx = {
+      scx-loader = {
         enable = true;
-        package = pkgs.scx.full;
-        scheduler = "scx_lavd";
+        config.default_sched = "scx_lavd";
       };
-      */
     };
 
     # Uncapped parallel C++ builds (32 jobs x 32 cores) OOM-froze the desktop.
