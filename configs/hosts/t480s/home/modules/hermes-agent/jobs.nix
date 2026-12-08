@@ -7,7 +7,8 @@ let
     The id is a stable lowercase slug of the course or context and title, without the due date, for example ee3306-lab-8-report. Before creating an id, search ./notes for "hid::" and reuse the id of any existing line for the same item. Never change an existing id.
     An item is done when any line with its id is checked ([x] or [X]) in ./notes/300 Personal/Daily, ./notes/300 Personal/Weekly or "./notes/100 School/School To Do's.md". The script output's vault tracked tasks list gives each id's state and the file:line of its checked and unchecked copies. A hand-written task without an id that clearly refers to the same item counts too: if it is checked the item is done, and if it is unchecked do not add a duplicate of it. A deleted line does not mean done.
     For every done item, check every unchecked line with its id in those places, and never remind Edward about it again. If a not-done item's due date changed, update the due text and [due:: ] field on its unchecked lines.
-    Only write inside ./notes/300 Personal/Daily and ./notes/300 Personal/Weekly, plus checking boxes in "./notes/100 School/School To Do's.md". Do not modify any other file.
+    Lines whose id starts with eer- are EE roadmap study items, not deadlines: never list them in the Discord message or in a weekly note's Deadlines section. The script output's EE roadmap section says which lines to check and which to add.
+    Only write inside ./notes/300 Personal/Daily and ./notes/300 Personal/Weekly, plus checking boxes in "./notes/100 School/School To Do's.md" and in "./notes/100 School/EE Roadmap". Do not modify any other file.
   '';
   # The deadlines.py output is prepended to the prompt; these lines tell the agent how to use it.
   scriptDataRules = ''
@@ -46,6 +47,7 @@ in {
               ${vaultTaskRules}
               Today's daily note is ./notes/300 Personal/Daily/YYYY-MM-DD.md for today's local date. If it does not exist, create it by rendering "./notes/999 Templates/Daily Notes.md" as Templater would for that file name: fill in the dates and links, and fill ## To Do's with the unchecked task lines (including indented ones) from the ## To Do's section of the most recent earlier daily note, in order, or a single "- [ ] " line if there are none.
               Apply the done-item rules above, then append a line at the end of today's ## To Do's section for every not-done tracked item that is overdue or due within the next 7 days and has no line with its id (or matching hand-written task) in today's note, earliest due first.
+              Then, if the script output has an EE roadmap section, check every line it lists under Lines to check, and append at the end of today's ## To Do's section each roadmap line it lists (without the leading spaces, text unchanged) whose id has no line in today's note.
               Output only concise plain text for a Discord message, aiming for at most 150 words. Start with a friendly Good morning title and the local date. Use short labeled sections and simple • bullets: urgent deadlines/actions first (earliest due first), then today's calendar, then weather with conditions and high/low in F. Omit empty sections.
               List only not-done items in the deadlines section, marking overdue ones. Do not mention vault edits unless one failed.
               No Markdown: no # headings, asterisks, backticks, tables or horizontal rules. Omit unnecessary technical details, raw file paths, feed URLs, job IDs and management instructions.

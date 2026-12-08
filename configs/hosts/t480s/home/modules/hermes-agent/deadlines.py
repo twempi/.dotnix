@@ -20,6 +20,9 @@ VAULT = Path("notes")
 DAILY = Path("300 Personal/Daily")
 WEEKLY = Path("300 Personal/Weekly")
 TASK_FILES = [Path("100 School/School To Do's.md")]
+# Self-paced study plan: its [hid:: eer-...] items go into daily notes one week at a time.
+ROADMAP = Path("100 School/EE Roadmap")
+ROADMAP_HUB = ROADMAP / "EE Fundamentals Roadmap.md"
 FEEDS = [
     ("School calendar (Canvas; every entry is a deadline)", "CALENDAR_SCHOOL_ICS"),
     ("Personal calendar (classes, quizzes, exams and other events)", "CALENDAR_PERSONAL_ICS"),
@@ -339,6 +342,49 @@ def iso_week_name(day):
     return f"{year}-W{week:02d}"
 
 
+def roadmap_lines(vault, tasks, today):
+    """Report lines for the EE roadmap: checks to sync and the current week's open items."""
+    hub = vault / ROADMAP_HUB
+    start = re.search(r"^start:\s*(\d{4}-\d{2}-\d{2})", hub.read_text(encoding="utf-8"), re.M) if hub.is_file() else None
+    if not start or today < date.fromisoformat(start.group(1)):
+        return []
+    # Blocks in order: each "### Week" or "## Checkpoint" section of each phase note.
+    phases = sorted((vault / ROADMAP).glob("EE Roadmap [0-9]* - *.md"), key=lambda p: int(p.stem.split()[2]))
+    blocks, roadmap_checked, roadmap_open = [], set(), {}
+    for path in phases:
+        for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if line.startswith(("### Week", "## Checkpoint")):
+                blocks.append((path, line.lstrip("# "), []))
+            match = TASK_RE.match(line)
+            hid = re.search(r"\[hid::\s*(eer-[^\]]+?)\s*\]", line)
+            if not (match and hid and blocks):
+                continue
+            if match.group(1) in "xX":
+                roadmap_checked.add(hid.group(1))
+            else:
+                roadmap_open[hid.group(1)] = f"{path.relative_to(vault)}:{number}"
+            blocks[-1][2].append((hid.group(1), match.group(2)))
+
+    note_checked = {hid for hid, task in tasks.items() if hid.startswith("eer-") and task["checked"]}
+    done = roadmap_checked | note_checked
+    lines = ["", "EE roadmap (study items, not deadlines; ids start with eer-):"]
+    to_check = [where for hid, task in tasks.items() if hid in roadmap_checked for where in task["unchecked"]]
+    to_check += [roadmap_open[hid] for hid in sorted(note_checked) if hid in roadmap_open]
+    lines.append("- Lines to check (done elsewhere): " + (", ".join(to_check) or "none"))
+    current = next((block for block in blocks if any(hid not in done for hid, _ in block[2])), None)
+    if current is None:
+        lines.append("- Roadmap finished; add nothing.")
+        return lines
+    path, heading, items = current
+    lines.append(f"- Current: {path.stem}, {heading}. Lines for today's To Do's (add each whose id is not already there):")
+    week = re.split(r"[:(]", heading)[0].strip()
+    for hid, text in items:
+        if hid not in done:
+            text = re.sub(r"\s*\[hid::[^\]]*\]", "", text)
+            lines.append(f"  - [ ] [[{path.stem}|EE Roadmap]] {week}: {text} [hid:: {hid}]")
+    return lines
+
+
 def report(now, vault=VAULT, feeds=FEEDS, weather=True):
     today = now.date()
     window_start = datetime.combine(today, time(), LOCAL)
@@ -375,15 +421,17 @@ def report(now, vault=VAULT, feeds=FEEDS, weather=True):
 
     lines += ["", "Vault tracked tasks (lines with [hid:: ]; done means checked anywhere):"]
     tasks = vault_tasks(vault)
-    for hid in sorted(tasks, key=lambda h: (tasks[h]["due"] or "9999", h)):
+    deadlines = [hid for hid in tasks if not hid.startswith("eer-")]
+    for hid in sorted(deadlines, key=lambda h: (tasks[h]["due"] or "9999", h)):
         task = tasks[hid]
         lines.append(
             f"- {hid} | {'done' if task['checked'] else 'open'} | due {task['due'] or '?'}"
             f" | unchecked: {', '.join(task['unchecked']) or 'none'}"
             f" | checked: {', '.join(task['checked']) or 'none'}"
         )
-    if not tasks:
+    if not deadlines:
         lines.append("(none yet)")
+    lines += roadmap_lines(vault, tasks, today)
 
     daily = sorted(p for p in (vault / DAILY).glob("*.md") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.stem))
     earlier = [p for p in daily if p.stem < today.isoformat()]

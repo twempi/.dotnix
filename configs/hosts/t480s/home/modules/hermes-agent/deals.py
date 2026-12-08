@@ -7,6 +7,7 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # Facebook answers 400 or an empty page unless the request looks like a browser navigation.
@@ -147,13 +148,26 @@ sources += [(f"Craigslist {c}", craigslist, c) for c in CRAIGSLIST_CATEGORIES]
 sources += [("Slickdeals", slickdeals, None)]
 sources += [(f"eBay '{q}'", ebay, q) for q in QUERIES]
 sources += [(f"Amazon '{q}'", amazon, q) for q in QUERIES]
-listings = {}
-for name, source, arg in sources:
+
+
+def collect(job):
+    name, source, arg = job
+    rows = []
     try:
-        for url, *rest in source(arg):
-            listings[url] = rest
+        rows.extend(source(arg))
     except Exception as error:
-        print(f"SOURCE ERROR {name}: {error!r}")
+        return rows, f"SOURCE ERROR {name}: {error!r}"
+    return rows, None
+
+
+# All at once: from t480s Amazon stalls ~4 minutes per search, which one by one added ~20 minutes a run.
+listings = {}
+with ThreadPoolExecutor(len(sources)) as pool:
+    for rows, error in pool.map(collect, sources):
+        if error:
+            print(error)
+        for url, *rest in rows:
+            listings[url] = rest
 
 seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
 SEEN.write_text(json.dumps(sorted(seen | listings.keys())))

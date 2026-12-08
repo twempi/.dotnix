@@ -43,6 +43,25 @@
           ctx.register_skill("humanizer", Path(__file__).parent / "skills/humanizer/SKILL.md")
       EOF
     '';
+    # Official optional skill from the pinned hermes-agent input, so it updates with Hermes.
+    grillMePlugin = pkgs.runCommand "hermes-grill-me" {} ''
+      mkdir -p "$out/skills"
+      cp -r ${inputs.hermes-agent}/optional-skills/software-development/grill-me "$out/skills/"
+      cat > "$out/plugin.yaml" <<'EOF'
+      name: grill-me
+      version: 2.0.0
+      description: Official Hermes optional grill-me skill (adversarial plan interview).
+      provides_skills:
+        - grill-me
+      EOF
+      cat > "$out/__init__.py" <<'EOF'
+      from pathlib import Path
+
+
+      def register(ctx):
+          ctx.register_skill("grill-me", Path(__file__).parent / "skills/grill-me/SKILL.md")
+      EOF
+    '';
     # The Hermes plugin and its HTTP client; keep in step with the t480s-hindsight server image.
     hindsightSrc = pkgs.fetchFromGitHub {
       owner = "vectorize-io";
@@ -116,7 +135,7 @@
         web.extract_backend = "firecrawl";
 
         # Plugins are opt-in. This list replaces one written by `hermes plugins enable`.
-        plugins.enabled = ["ponytail" "humanizer"];
+        plugins.enabled = ["ponytail" "humanizer" "grill-me"];
       };
 
       # Hermes reads SOUL.md from HERMES_HOME. Replaced on every activation.
@@ -141,6 +160,7 @@
     home.file = {
       ".hermes/plugins/rea".source = "${reaPlugins}/rea";
       ".hermes/plugins/humanizer".source = humanizerPlugin;
+      ".hermes/plugins/grill-me".source = grillMePlugin;
       ".hermes/plugins/memory-wiki".source = "${memoryWikiPlugins}/memory-wiki";
       # Injects the ponytail ruleset before each model call, like the Claude Code and Codex hooks.
       ".hermes/plugins/ponytail".source = inputs.ponytail-plugin;

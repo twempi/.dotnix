@@ -4,22 +4,25 @@
     pkgs,
     ...
   }: let
-    baseModel = "hf.co/outsourc-e/Qwen3.8-27B-Unleashed-GGUF:UD-Q3_K_XL";
+    # GGUF of OBLITERATUS/Qwen4-35B-A3B-OBLITERATED (that repo is safetensors
+    # only). Qwen4 needs Ollama >= 0.40.21.
+    baseModel = "hf.co/mradermacher/Qwen4-35B-A3B-OBLITERATED-i1-GGUF:IQ4_XS";
 
-    modelName = "qwen3.8-local";
+    modelName = "qwen4-local";
 
-    # Sampling values from the model card. The 13.2 GB weights leave little
-    # VRAM, so context stays at 16k. num_predict covers the thinking tokens.
-    modelfile = pkgs.writeText "qwen3.8-local-Modelfile" ''
+    # Thinking-mode sampling from the model card. Only 10 of 40 layers keep a
+    # KV cache, so 64k context stays small next to the MoE weights spilling to
+    # RAM. num_predict covers the thinking tokens.
+    modelfile = pkgs.writeText "qwen4-local-Modelfile" ''
       FROM ${baseModel}
 
-      PARAMETER temperature 1.0
-      PARAMETER top_k 20
+      PARAMETER temperature 0.7
+      PARAMETER top_k 0
       PARAMETER top_p 0.95
-      PARAMETER min_p 0
+      PARAMETER min_p 0.08
       PARAMETER repeat_penalty 1.0
-      PARAMETER num_ctx 16384
-      PARAMETER num_predict 12288
+      PARAMETER num_ctx 65536
+      PARAMETER num_predict 16384
 
       SYSTEM """
       ${lib.trim (builtins.readFile ../system-prompt.txt)}

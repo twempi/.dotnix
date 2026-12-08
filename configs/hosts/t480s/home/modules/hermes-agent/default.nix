@@ -29,6 +29,8 @@
           "/home/edward/Documents/notes/300 Personal/Daily"
           "/home/edward/Documents/notes/300 Personal/Weekly"
           "/home/edward/Documents/notes/100 School/School To Do's.md"
+          # The morning job ticks EE roadmap items here when they are checked in a daily note.
+          "/home/edward/Documents/notes/100 School/EE Roadmap"
         ];
       };
 
