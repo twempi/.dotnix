@@ -42,8 +42,28 @@
         # start into LLAMA_CACHE (/var/cache/llama-cpp).
         hf-repo = "mradermacher/Qwen4-35B-A3B-OBLITERATED-i1-GGUF";
         hf-file = "Qwen4-35B-A3B-OBLITERATED.i1-IQ4_XS.gguf";
+        # This GGUF has no EOS or chat template: llama.cpp falls back to ","
+        # as EOS (replies stop at the first comma) and a plain ChatML
+        # template. The OBLITERATUS repo's template never writes </think>,
+        # so the server cannot split reasoning from the answer; the base
+        # model's official template can.
+        override-kv = "tokenizer.ggml.eos_token_id=int:248046"; # <|im_end|>
+        chat-template-file = pkgs.fetchurl {
+          url = "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/chat_template.jinja";
+          hash = "sha256-M9j+HLxJszIK9K/lSwC5yxTb8mdF4ihPpgG79G65WOA=";
+        };
+        # Return thinking as reasoning_content instead of inside the reply.
+        reasoning-format = "deepseek";
+        # The template defaults to "high" when a client sends no effort.
+        reasoning-effort = "low";
+        # Hard cap on thinking tokens; uncomment if turns still spiral.
+        # reasoning-budget = 8192;
 
-        ctx-size = 65536;
+        # KV cache measured at 1.3 GB VRAM per 64k tokens in f16; q8_0 halves
+        # that, so 400k needs about 4 GB.
+        ctx-size = 409600;
+        cache-type-k = "q8_0";
+        cache-type-v = "q8_0";
         n-gpu-layers = 99;
         # shortcut: every layer's experts stay in RAM; swap for n-cpu-moe once
         # VRAM headroom is measured.

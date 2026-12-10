@@ -25,5 +25,13 @@ in {
     ];
 
     _module.args.hostname = "desktop";
+
+    # ik_llama.cpp from desktop-llama-cpp, listed in the model picker; the default model is unchanged.
+    services.hermes-agent.settings.providers.llama-cpp = {
+      name = "llama.cpp (local)";
+      api = "http://127.0.0.1:8080/v1";
+      # The Qwen4 chat template rejects Hermes' default "medium" effort (HTTP 500).
+      models."/var/cache/llama-cpp/Qwen4-35B-A3B-OBLITERATED.i1-IQ4_XS.gguf".reasoning_efforts = ["low" "high" "xhigh"];
+    };
   };
 }

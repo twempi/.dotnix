@@ -32,7 +32,7 @@ RADIUS_MILES = 30
 # Facebook's San Luis Obispo page ID; logged out, Facebook ignores the radius. An unknown slug falls back to IP location.
 FACEBOOK_CITY = "113468615330042"
 # Broad terms; the agent filters out the noise they bring in.
-QUERIES = ["laptop", "desktop", "gaming pc", "pc parts", "computer parts"]
+QUERIES = ["thinkpad", "gaming laptop", "desktop", "gaming pc", "pc parts", "computer parts"]
 CRAIGSLIST_CATEGORIES = ["sya", "syp"]  # computers, computer parts
 EBAY_CATEGORY = "58058"  # Computers/Tablets & Networking
 SEEN = Path.home() / ".hermes/deals-seen.json"
@@ -100,6 +100,18 @@ def slickdeals(_):
         yield item.findtext("link").split("?")[0], item.findtext("title"), "in title", "online"
 
 
+def reddit(_):
+    # Reddit's public API ends March 2027; arctic-shift is a free real-time archive, no key.
+    params = urllib.parse.urlencode({"subreddit": "hardwareswap", "limit": 100, "sort": "desc"})
+    page = fetch("https://arctic-shift.photon-reddit.com/api/posts/search?" + params)
+    for post in json.loads(page)["data"]:
+        price = re.search(r"\$\d[\d,.]*", post.get("selftext") or "")
+        # Titles tag their region like [USA-CA]; grab the state part before the closing bracket.
+        region = re.search(r"([A-Z]{2})\]", post["title"])
+        yield ("https://www.reddit.com" + post["permalink"], post["title"],
+               price.group(0) if price else "?", region.group(1) if region else "?")
+
+
 @functools.cache
 def ebay_token():
     # App token from the client credentials grant; EBAY_CLIENT_ID and EBAY_CLIENT_SECRET come from hermes_env.
@@ -124,30 +136,14 @@ def ebay(query):
                f"${item['price']['value']} + ${shipping} shipping", "shipped")
 
 
-def amazon(query):
-    # Amazon Resale (used and open-box) search; its cards show the used offer price.
-    page = fetch("https://www.amazon.com/s?" + urllib.parse.urlencode({"k": query, "i": "warehouse-deals", "s": "date-desc-rank"}))
-    cards = page.split('<div role="listitem" data-asin="')[1:]
-    # A bot check still returns 200, so an empty result is the only failure signal.
-    if not cards:
-        raise ValueError("no results on the page")
-    for card in cards:
-        asin = card.split('"', 1)[0]
-        title = re.search(r'<h2[^>]*aria-label="([^"]*)"', card)
-        price = re.search(r"\$[\d,]+(?:\.\d\d)?", card)
-        if asin and title:
-            yield (f"https://www.amazon.com/dp/{asin}", html.unescape(title.group(1)),
-                   price.group(0) if price else "?", "shipped")
-
-
 sources = [(f"OfferUp '{q}'", offerup, q) for q in QUERIES]
 sources += [(f"Facebook '{q}'", facebook, "search?" + urllib.parse.urlencode({"query": q, "sortBy": "creation_time_descend"})) for q in QUERIES]
 # The computers category holds laptops, desktops and parts whatever their titles say.
 sources += [("Facebook computers", facebook, "computers?sortBy=creation_time_descend")]
 sources += [(f"Craigslist {c}", craigslist, c) for c in CRAIGSLIST_CATEGORIES]
 sources += [("Slickdeals", slickdeals, None)]
+sources += [("Reddit hardwareswap", reddit, None)]
 sources += [(f"eBay '{q}'", ebay, q) for q in QUERIES]
-sources += [(f"Amazon '{q}'", amazon, q) for q in QUERIES]
 
 
 def collect(job):
@@ -160,7 +156,7 @@ def collect(job):
     return rows, None
 
 
-# All at once: from t480s Amazon stalls ~4 minutes per search, which one by one added ~20 minutes a run.
+# All at once, so one slow source doesn't hold up the rest.
 listings = {}
 with ThreadPoolExecutor(len(sources)) as pool:
     for rows, error in pool.map(collect, sources):

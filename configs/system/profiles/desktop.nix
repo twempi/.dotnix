@@ -11,6 +11,7 @@ in {
       dns-over-tls
       usbmuxd
       localsend
+      uxplay
 
       homelab
       remote-access

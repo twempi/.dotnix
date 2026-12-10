@@ -69,6 +69,13 @@
       rev = "62a03bfc96f175e9ac155acc72f292bed9ac4449";
       hash = "sha256-CeRQaIr3tRQ7HXbkwuKBCZ7MPa/t4zIjAkcb+oMA8fg=";
     };
+    # Desktop half only: repeating alerts for approvals and questions. Commit reviewed by the marketplace (v1.5.3).
+    attentionSrc = pkgs.fetchFromGitHub {
+      owner = "xraysight";
+      repo = "hermes-attention";
+      rev = "208b8053a117725535a3d3f7c836bcc4ba3f804b";
+      hash = "sha256-LAXgwA+QC3Ad/+dCvF7OpZXszFRbl/2AJVm6losIpXk=";
+    };
     hermesPython = config.services.hermes-agent.package.python;
     hindsightClient = hermesPython.pkgs.buildPythonPackage {
       pname = "hindsight-client";
@@ -156,6 +163,13 @@
         ExecStart=${config.home.profileDirectory}/bin/hermes gateway run
       '';
     };
+
+    # Copied, not linked: Desktop's plugin checks reject symlinks inside plugin folders.
+    home.activation.hermesAttention = lib.mkIf config.programs.hermes-agent.desktop.enable (
+      lib.hm.dag.entryAfter ["writeBoundary"] ''
+        run install -Dm644 ${attentionSrc}/desktop/plugin.js "${config.home.homeDirectory}/.hermes/desktop-plugins/hermes-attention/plugin.js"
+      ''
+    );
 
     home.file = {
       ".hermes/plugins/rea".source = "${reaPlugins}/rea";

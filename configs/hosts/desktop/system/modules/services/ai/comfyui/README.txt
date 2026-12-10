@@ -104,13 +104,8 @@ VAE:
 Outputs are stored under /var/lib/comfyui/output and can be saved/downloaded
 from the browser. Model receipt: /var/lib/comfyui/model-receipt.json.
 
-The app binds only to 127.0.0.1:8188. Your existing Ollama/Open WebUI services
-can run alongside it, but a loaded chat model consumes the same GPU memory.
-Before generating images, unload any model shown by `ollama ps`, for example:
-
-  ollama stop qwen3.8-local
-
-If another model is loaded, use its exact name from `ollama ps`.
+The app binds only to 127.0.0.1:8188. The llama.cpp chat server can run
+alongside it, but its loaded model consumes the same GPU memory.
 
 DECLARATIVE CONFIGURATION AND MODEL PINNING
 

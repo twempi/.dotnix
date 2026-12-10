@@ -28,8 +28,7 @@ in {
       desktop-openrgb
       desktop-gesturelight
       desktop-llama-cpp
-      # desktop-ollama
-      # desktop-open-webui
+      desktop-open-webui
       # desktop-comfyui
     ];
 

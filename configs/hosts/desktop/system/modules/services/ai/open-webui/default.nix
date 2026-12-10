@@ -8,7 +8,7 @@
       openFirewall = false;
 
       environment = {
-        OLLAMA_BASE_URL = "http://127.0.0.1:11434";
+        ENABLE_OLLAMA_API = "False";
         # ik_llama.cpp server from desktop-llama-cpp.
         OPENAI_API_BASE_URL = "http://127.0.0.1:8080/v1";
 
