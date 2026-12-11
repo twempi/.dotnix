@@ -44,6 +44,15 @@
 
         # Hermes scrubs secrets from the terminal and cron scripts unless they are listed here.
         terminal.env_passthrough = ["CALENDAR_PERSONAL_ICS" "CALENDAR_SCHOOL_ICS" "EBAY_CLIENT_ID" "EBAY_CLIENT_SECRET"];
+
+        # Conduit on the iPhone and iPad signs in here. It stays on loopback; the hermes Tailscale
+        # Service (t480s-hermes-agent) proxies it, and public_url turns the sign-in gate on.
+        webapp = {
+          enabled = true;
+          host = "127.0.0.1";
+          port = 9119;
+          public_url = "https://hermes.tailae03d0.ts.net:9119";
+        };
       };
 
       # The server runs on this host; its Tailscale Service address is for the other machines.
