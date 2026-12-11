@@ -37,7 +37,6 @@ in {
       bt-dualboot
     ];
 
-    # Windows dual-boot keeps the hardware clock in local time.
     time.hardwareClockInLocalTime = true;
     hardware.enableAllFirmware = true;
   };

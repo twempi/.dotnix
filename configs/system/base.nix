@@ -21,6 +21,8 @@ in {
 
     time.timeZone = "America/Los_Angeles";
 
+    services.timesyncd.enable = true;
+
     nix.settings.experimental-features = ["nix-command" "flakes"];
 
     nixpkgs.config.allowUnfree = true;
