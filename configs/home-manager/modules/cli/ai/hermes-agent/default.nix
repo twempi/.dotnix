@@ -125,6 +125,8 @@
         approvals.mode = "smart";
 
         agent.reasoning_effort = "medium";
+        # Seconds to wait for an answer to a clarifying question (0 or less = no timeout).
+        agent.clarify_timeout = 600;
 
         memory = {
           memory_enabled = true;

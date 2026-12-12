@@ -38,16 +38,15 @@
         host = "127.0.0.1";
         port = 8080;
 
-        # GGUF of OBLITERATUS/Qwen4-35B-A3B-OBLITERATED. Downloaded on first
-        # start into LLAMA_CACHE (/var/cache/llama-cpp).
-        hf-repo = "mradermacher/Qwen4-35B-A3B-OBLITERATED-i1-GGUF";
-        hf-file = "Qwen4-35B-A3B-OBLITERATED.i1-IQ4_XS.gguf";
-        # This GGUF has no EOS or chat template: llama.cpp falls back to ","
-        # as EOS (replies stop at the first comma) and a plain ChatML
-        # template. The OBLITERATUS repo's template never writes </think>,
-        # so the server cannot split reasoning from the answer; the base
-        # model's official template can.
-        override-kv = "tokenizer.ggml.eos_token_id=int:248046"; # <|im_end|>
+        # Heretic v3 uncensored Qwen4-35B-A3B; its card reports no extra
+        # thinking loops over the base model. Downloaded on first start into
+        # LLAMA_CACHE (/var/cache/llama-cpp); the server fetches part 2 (the
+        # n-gram table) itself.
+        hf-repo = "OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF";
+        hf-file = "Qwen4-35B-A3B-Uncensored-Heretic-v3-UD-Q4_K_XL-00001-of-00002.gguf";
+        # The embedded template does not prefill <think> in the generation
+        # prompt; the base model's official one does, which lets the server
+        # split reasoning from the answer.
         chat-template-file = pkgs.fetchurl {
           url = "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/chat_template.jinja";
           hash = "sha256-M9j+HLxJszIK9K/lSwC5yxTb8mdF4ihPpgG79G65WOA=";
@@ -56,8 +55,8 @@
         reasoning-format = "deepseek";
         # The template defaults to "high" when a client sends no effort.
         reasoning-effort = "low";
-        # Hard cap on thinking tokens; uncomment if turns still spiral.
-        # reasoning-budget = 8192;
+        # Hard cap on thinking tokens; the server forces </think> when it runs out.
+        reasoning-budget = 8192;
 
         # KV cache measured at 1.3 GB VRAM per 64k tokens in f16; q8_0 halves
         # that, so 400k needs about 4 GB.
@@ -73,11 +72,13 @@
         flash-attn = "on";
         jinja = true;
 
-        # Thinking-mode sampling from the model card; clients may override.
-        temp = 0.7;
+        # Thinking-mode sampling from the Heretic v3 card; clients may override.
+        temp = 1.0;
         top-p = 0.95;
-        min-p = 0.08;
-        top-k = 0;
+        min-p = 0;
+        top-k = 20;
+        # Backstop against the repeated "let me make the tool call" loops.
+        presence-penalty = 1.5;
       };
     };
   };

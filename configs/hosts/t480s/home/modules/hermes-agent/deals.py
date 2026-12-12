@@ -100,16 +100,17 @@ def slickdeals(_):
         yield item.findtext("link").split("?")[0], item.findtext("title"), "in title", "online"
 
 
-def reddit(_):
-    # Reddit's public API ends March 2027; arctic-shift is a free real-time archive, no key.
-    params = urllib.parse.urlencode({"subreddit": "hardwareswap", "limit": 100, "sort": "desc"})
-    page = fetch("https://arctic-shift.photon-reddit.com/api/posts/search?" + params)
-    for post in json.loads(page)["data"]:
-        price = re.search(r"\$\d[\d,.]*", post.get("selftext") or "")
-        # Titles tag their region like [USA-CA]; grab the state part before the closing bracket.
-        region = re.search(r"([A-Z]{2})\]", post["title"])
-        yield ("https://www.reddit.com" + post["permalink"], post["title"],
-               price.group(0) if price else "?", region.group(1) if region else "?")
+# Disabled; uncomment this and its sources line to bring Reddit back.
+# def reddit(_):
+#     # Reddit's public API ends March 2027; arctic-shift is a free real-time archive, no key.
+#     params = urllib.parse.urlencode({"subreddit": "hardwareswap", "limit": 100, "sort": "desc"})
+#     page = fetch("https://arctic-shift.photon-reddit.com/api/posts/search?" + params)
+#     for post in json.loads(page)["data"]:
+#         price = re.search(r"\$\d[\d,.]*", post.get("selftext") or "")
+#         # Titles tag their region like [USA-CA]; grab the state part before the closing bracket.
+#         region = re.search(r"([A-Z]{2})\]", post["title"])
+#         yield ("https://www.reddit.com" + post["permalink"], post["title"],
+#                price.group(0) if price else "?", region.group(1) if region else "?")
 
 
 @functools.cache
@@ -122,18 +123,38 @@ def ebay_token():
     return json.load(urllib.request.urlopen(request, timeout=30))["access_token"]
 
 
+def ebay_api(path):
+    request = urllib.request.Request("https://api.ebay.com/buy/browse/v1/" + path,
+                                     headers={"Authorization": "Bearer " + ebay_token(), "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"})
+    return json.load(urllib.request.urlopen(request, timeout=30))
+
+
+EBAY_ITEM_IDS = {}  # listing URL -> Browse API item ID, for fetching seller notes of new listings
+
+
 def ebay(query):
     params = urllib.parse.urlencode({
         "q": query, "category_ids": EBAY_CATEGORY, "sort": "newlyListed", "limit": 50,
         "filter": "buyingOptions:{FIXED_PRICE},conditions:{USED},itemLocationCountry:US,deliveryCountry:US",
     })
-    request = urllib.request.Request("https://api.ebay.com/buy/browse/v1/item_summary/search?" + params,
-                                     headers={"Authorization": "Bearer " + ebay_token(), "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"})
-    for item in json.load(urllib.request.urlopen(request, timeout=30)).get("itemSummaries", []):
+    for item in ebay_api("item_summary/search?" + params).get("itemSummaries", []):
         shipping = ((item.get("shippingOptions") or [{}])[0].get("shippingCost") or {}).get("value", "?")
         # The link's query string is tracking; dropping it keeps the seen list stable.
-        yield (item["itemWebUrl"].split("?")[0], item["title"],
+        url = item["itemWebUrl"].split("?")[0]
+        EBAY_ITEM_IDS[url] = item["itemId"]
+        # eBay is the only source whose search results carry a condition grade.
+        yield (url, f"{item['title']} ({item.get('condition', '?')})",
                f"${item['price']['value']} + ${shipping} shipping", "shipped")
+
+
+def ebay_notes(item_id):
+    # Sellers put defects (dead speakers, weak battery) in the description, which item pages load in an
+    # iframe that web_extract never sees. shortDescription is skipped: it is often generic "zero defects" boilerplate.
+    item = ebay_api("item/" + urllib.parse.quote(item_id))
+    text = f"{item.get('conditionDescription', '')} {item.get('description', '')}"
+    text = re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", text))
+    # shortcut: keeps the first 1000 characters, where sellers put the condition; raise it if notes get cut off.
+    return " ".join(html.unescape(text).split())[:1000]
 
 
 sources = [(f"OfferUp '{q}'", offerup, q) for q in QUERIES]
@@ -142,7 +163,7 @@ sources += [(f"Facebook '{q}'", facebook, "search?" + urllib.parse.urlencode({"q
 sources += [("Facebook computers", facebook, "computers?sortBy=creation_time_descend")]
 sources += [(f"Craigslist {c}", craigslist, c) for c in CRAIGSLIST_CATEGORIES]
 sources += [("Slickdeals", slickdeals, None)]
-sources += [("Reddit hardwareswap", reddit, None)]
+# sources += [("Reddit hardwareswap", reddit, None)]
 sources += [(f"eBay '{q}'", ebay, q) for q in QUERIES]
 
 
@@ -167,7 +188,19 @@ with ThreadPoolExecutor(len(sources)) as pool:
 
 seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
 SEEN.write_text(json.dumps(sorted(seen | listings.keys())))
+
+
+def notes_or_unknown(url):
+    try:
+        return ebay_notes(EBAY_ITEM_IDS[url])
+    except Exception:
+        return "?"
+
+
+new_ebay = [url for url in EBAY_ITEM_IDS if url not in seen]
+with ThreadPoolExecutor(16) as pool:
+    notes = dict(zip(new_ebay, pool.map(notes_or_unknown, new_ebay)))
 # Printing nothing makes Hermes skip the agent run.
 for url, (title, price, location) in listings.items():
     if url not in seen:
-        print(f"{price} | {title} | {location} | {url}")
+        print(f"{price} | {title} | {location} | {url}" + (f" | seller notes: {notes[url]}" if url in notes else ""))

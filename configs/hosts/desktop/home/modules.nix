@@ -31,7 +31,7 @@ in {
       name = "llama.cpp (local)";
       api = "http://127.0.0.1:8080/v1";
       # The Qwen4 chat template rejects Hermes' default "medium" effort (HTTP 500).
-      models."/var/cache/llama-cpp/Qwen4-35B-A3B-OBLITERATED.i1-IQ4_XS.gguf".reasoning_efforts = ["low" "high" "xhigh"];
+      models."/var/cache/llama-cpp/Qwen4-35B-A3B-Uncensored-Heretic-v3-UD-Q4_K_XL-00001-of-00002.gguf".reasoning_efforts = ["low" "high" "xhigh"];
     };
   };
 }
