@@ -217,11 +217,11 @@
     "canvas-scraper-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795573413,
-        "narHash": "sha256-5TO/G1MYz03E/LWieQs99+zRmckqfC96a23pPhbxgEk=",
+        "lastModified": 1797153451,
+        "narHash": "sha256-e1ev67WyeDX09HuLBFfsQf3EUDPS+oF6WUtCBXtv54k=",
         "owner": "twempi",
         "repo": "canvas-scraper",
-        "rev": "a3ffd42a4cb794011c3dc41b60983cf924d07801",
+        "rev": "bb99296e4ca6a07fc26a12be632d0640dcde0398",
         "type": "github"
       },
       "original": {
@@ -1028,11 +1028,11 @@
     "kalshi-trader-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797147177,
-        "narHash": "sha256-mOkmndPd+wPmtcXMcFVqnWzDoc0+Gq/odzZ+TcY8Q8M=",
+        "lastModified": 1797153354,
+        "narHash": "sha256-4ZQ3xbYrQ7QClRBTwybM5sjmK2UoJJaKIQ4PjoctYFU=",
         "owner": "twempi",
         "repo": "kalshi-trader",
-        "rev": "685a3eaef27838d404f84057a5b57e4313dde363",
+        "rev": "e310f5db12ad2cdf83d40a3c139f108294b0201d",
         "type": "github"
       },
       "original": {
@@ -2003,11 +2003,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1797147218,
-        "narHash": "sha256-k9QrSiFecIy05HP1TDTQsCXQgENN8dl23Msr2N1eikY=",
+        "lastModified": 1797153475,
+        "narHash": "sha256-ko9UAXLVclGGpCJPV6iXh+RMEjvYGtVntK43IBzcaUM=",
         "owner": "twempi",
         "repo": "nix-inputs",
-        "rev": "0c1739af6463bcb8c296fd557d45205fc581c165",
+        "rev": "052f19585e386d035a860095f6a10930d5f7d6a8",
         "type": "github"
       },
       "original": {
