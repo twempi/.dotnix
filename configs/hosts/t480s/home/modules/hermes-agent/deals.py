@@ -32,7 +32,7 @@ RADIUS_MILES = 30
 # Facebook's San Luis Obispo page ID; logged out, Facebook ignores the radius. An unknown slug falls back to IP location.
 FACEBOOK_CITY = "113468615330042"
 # Broad terms; the agent filters out the noise they bring in.
-QUERIES = ["thinkpad", "gaming laptop", "desktop", "gaming pc", "pc parts", "computer parts"]
+QUERIES = ["thinkpad", "gaming laptop", "desktop", "gaming pc", "pc parts", "computer parts", "zephyrus g14"]
 CRAIGSLIST_CATEGORIES = ["sya", "syp"]  # computers, computer parts
 EBAY_CATEGORY = "58058"  # Computers/Tablets & Networking
 SEEN = Path.home() / ".hermes/deals-seen.json"
