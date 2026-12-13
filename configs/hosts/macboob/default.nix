@@ -102,7 +102,7 @@ in {
           lazygit
           gowall
           cyberdrop-dl
-          hermes-agent
+          # hermes-agent: upstream pins one pnpm-deps hash that only matches Linux, so it fails to build on macOS.
           pomodoro
 
           # Editors
