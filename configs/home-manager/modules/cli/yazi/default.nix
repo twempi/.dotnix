@@ -8,6 +8,16 @@
     # pdfViewer = "${config.programs.sioyek.package}/bin/sioyek";
     videoPlayer = "${pkgs.mpv}/bin/mpv";
     imageViewer = "${pkgs.feh}/bin/feh";
+    inherit (pkgs.stdenv.hostPlatform) isLinux;
+    os =
+      if isLinux
+      then "linux"
+      else "macos";
+    # macOS opens videos and images in its default apps.
+    orOpen = cmd:
+      if isLinux
+      then cmd
+      else "open";
   in {
     stylix.targets.yazi.enable = true;
 
@@ -63,24 +73,24 @@
               run = ''${pdfViewer} %s'';
               orphan = true;
               desc = "Open PDF";
-              for = "linux";
+              for = os;
             }
           ];
 
           play = [
             {
-              run = ''${videoPlayer} %s'';
+              run = "${orOpen videoPlayer} %s";
               orphan = true;
               desc = "Play video";
-              for = "linux";
+              for = os;
             }
           ];
           image = [
             {
-              run = ''${imageViewer} %s'';
+              run = "${orOpen imageViewer} %s";
               orphan = true;
               desc = "Open image";
-              for = "linux";
+              for = os;
             }
           ];
         };

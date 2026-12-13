@@ -1,6 +1,7 @@
 {
-  flake.modules.homeManager.ssh = {
-    services.ssh-agent.enable = true;
+  flake.modules.homeManager.ssh = {pkgs, ...}: {
+    # macOS runs its own ssh-agent through launchd.
+    services.ssh-agent.enable = pkgs.stdenv.hostPlatform.isLinux;
 
     programs.ssh = {
       enable = true;

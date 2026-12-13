@@ -1,5 +1,5 @@
-{
-  flake.modules.nixos.fonts = {pkgs, ...}: {
+let
+  fonts = {pkgs, ...}: {
     fonts.packages = with pkgs; [
       nerd-fonts.symbols-only
       nerd-fonts.fira-code
@@ -19,4 +19,7 @@
       corefonts
     ];
   };
+in {
+  flake.modules.nixos.fonts = fonts;
+  flake.modules.darwin.fonts = fonts;
 }
