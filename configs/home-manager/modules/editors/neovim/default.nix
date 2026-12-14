@@ -2,7 +2,6 @@
   flake.modules.homeManager.neovim = {
     config,
     hostname,
-    lib,
     pkgs,
     ...
   }: let
@@ -11,10 +10,6 @@
       config.allowUnfree = true;
     };
     homeConfigName = "${config.home.username}-${hostname}";
-    systemConfigs =
-      if pkgs.stdenv.hostPlatform.isDarwin
-      then "darwinConfigurations"
-      else "nixosConfigurations";
   in {
     imports = [
       inputs.nixWrapperModules.homeModules.neovim
@@ -35,96 +30,90 @@
         node.nvim-host.enable = true;
       };
 
-      runtimePkgs = with pkgs;
-        [
-          lazygit
-          nodejs
-          fd
-          tree-sitter
-        ]
-        # macOS has pbcopy/pbpaste built in.
-        ++ lib.optionals stdenv.hostPlatform.isLinux [
-          wl-clipboard
-          xclip
-          xsel
-        ]
-        ++ [
-          tmux
+      runtimePkgs = with pkgs; [
+        lazygit
+        nodejs
+        fd
+        tree-sitter
+        wl-clipboard
+        xclip
+        xsel
+        tmux
 
-          # Lua
-          lua-language-server
-          stylua
-          lua51Packages.luacheck
+        # Lua
+        lua-language-server
+        stylua
+        lua51Packages.luacheck
 
-          # Nix
-          nixd
-          alejandra
-          statix
-          deadnix
+        # Nix
+        nixd
+        alejandra
+        statix
+        deadnix
 
-          # Go
-          gopls
-          delve
-          golangci-lint
-          gotools
-          go-tools
-          go
+        # Go
+        gopls
+        delve
+        golangci-lint
+        gotools
+        go-tools
+        go
 
-          # Typst
-          tinymist
-          typstyle
+        # Typst
+        tinymist
+        typstyle
 
-          # Markdown
-          marksman
-          markdownlint-cli2
+        # Markdown
+        marksman
+        markdownlint-cli2
 
-          # Latex
-          texlab
-          texlivePackages.latexmk
-          texlivePackages.latexindent
-          texlivePackages.chktex
+        # Latex
+        texlab
+        texlivePackages.latexmk
+        texlivePackages.latexindent
+        texlivePackages.chktex
 
-          # C
-          clang
-          clang-tools
+        # C
+        clang
+        clang-tools
 
-          vscode-langservers-extracted
-          jq
+        vscode-langservers-extracted
+        jq
 
-          # Yaml
-          yaml-language-server
-          yamlfmt
+        # Yaml
+        yaml-language-server
+        yamlfmt
 
-          taplo
+        taplo
 
-          # Python
-          pyright
-          black
-          isort
-          ruff
+        # Python
+        pyright
+        black
+        isort
+        ruff
 
-          # Bash
-          bash-language-server
-          shfmt
-          shellcheck
+        # Bash
+        bash-language-server
+        shfmt
+        shellcheck
 
-          # Typescript
-          pkgsStable.typescript-language-server
-          prettier
-          prettierd
-          eslint_d
+        # Typescript
+        pkgsStable.typescript-language-server
+        prettier
+        prettierd
+        eslint_d
 
-          # Assembly
-          asm-lsp
-          asmfmt
-        ];
+        # Assembly
+        asm-lsp
+        asmfmt
+      ];
 
       info = {
         nixdExtras = {
           nixpkgs = ''import ${pkgs.path} {}'';
 
           nixosOptions = ''
-            (builtins.getFlake "${config.home.homeDirectory}/.dotnix").${systemConfigs}.${hostname}.options
+            (builtins.getFlake "${config.home.homeDirectory}/.dotnix").nixosConfigurations.${hostname}.options
           '';
 
           # nixd crashes while completing `programs.*` for the desktop Home Manager profile.
@@ -135,7 +124,7 @@
           '';
         };
 
-        sqlite.libsqlite3 = "${pkgs.sqlite.out}/lib/libsqlite3${pkgs.stdenv.hostPlatform.extensions.sharedLibrary}";
+        sqlite.libsqlite3 = "${pkgs.sqlite.out}/lib/libsqlite3.so";
       };
     };
 

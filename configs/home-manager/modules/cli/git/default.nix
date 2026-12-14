@@ -7,14 +7,10 @@
     gitWithLibsecret = (pkgs.git.override {withLibsecret = true;}).overrideAttrs (_: {
       doInstallCheck = false;
     });
-    inherit (pkgs.stdenv.hostPlatform) isLinux;
   in {
     programs.git = {
       enable = true;
-      package =
-        if isLinux
-        then gitWithLibsecret
-        else pkgs.git;
+      package = gitWithLibsecret;
 
       settings = {
         user = {
@@ -22,10 +18,7 @@
           email = "edwarddan72@gmail.com";
         };
 
-        credential.helper =
-          if isLinux
-          then "${gitWithLibsecret}/bin/git-credential-libsecret"
-          else "osxkeychain";
+        credential.helper = "${gitWithLibsecret}/bin/git-credential-libsecret";
 
         core = {
           compression = 9;

@@ -1,5 +1,24 @@
-{inputs, ...}: let
-  codexHooks = {pkgs, ...}: let
+{inputs, ...}: {
+  flake.modules.homeManager.codex = {pkgs, ...}: {
+    programs.codex = {
+      enable = true;
+      enableMcpIntegration = true;
+      package = inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+      plugins = [
+        inputs.ponytail-plugin
+        (inputs.context7-plugin + "/plugins/codex/context7")
+      ];
+      skills = {
+        andrej-karpathy-skills = ./../skills/andrej-karpathy-skills.md;
+      };
+    };
+  };
+
+  # The ponytail plugin's own hooks never run: Codex skips them until they are trusted
+  # in /hooks, and that trust is saved to ~/.codex/config.toml, which Home Manager keeps
+  # read-only. Hooks in /etc/codex are trusted by policy, so the same hooks go there.
+  flake.modules.nixos.codex = {pkgs, ...}: let
     # Codex runs hook commands through the login shell (fish), so the environment is set
     # in a script. ponytail detects Codex by PLUGIN_DATA; this is the data directory Codex
     # gives the ponytail@home-manager plugin.
@@ -26,26 +45,4 @@
       };
     };
   };
-in {
-  flake.modules.homeManager.codex = {pkgs, ...}: {
-    programs.codex = {
-      enable = true;
-      enableMcpIntegration = true;
-      package = inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
-      plugins = [
-        inputs.ponytail-plugin
-        (inputs.context7-plugin + "/plugins/codex/context7")
-      ];
-      skills = {
-        andrej-karpathy-skills = ./../skills/andrej-karpathy-skills.md;
-      };
-    };
-  };
-
-  # The ponytail plugin's own hooks never run: Codex skips them until they are trusted
-  # in /hooks, and that trust is saved to ~/.codex/config.toml, which Home Manager keeps
-  # read-only. Hooks in /etc/codex are trusted by policy, so the same hooks go there.
-  flake.modules.nixos.codex = codexHooks;
-  flake.modules.darwin.codex = codexHooks;
 }
