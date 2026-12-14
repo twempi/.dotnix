@@ -3,7 +3,7 @@
     home.packages = with pkgs; [
       mesa-demos
       nvidia-system-monitor-qt
-      nvtopPackages.nvidia
+      nvtop
       vulkan-tools
     ];
   };
