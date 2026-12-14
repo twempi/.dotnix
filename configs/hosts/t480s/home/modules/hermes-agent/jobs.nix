@@ -101,8 +101,8 @@ in {
             # web adds web_extract so it can read listing descriptions for the condition.
             enabled_toolsets = ["web"];
             prompt = ''
-              The script output lists new used computer and laptop listings from OfferUp, Facebook Marketplace and Craigslist around San Luis Obispo, plus eBay and Slickdeals frontpage deals, one per line as price | title | location | link.
-              Skip listings more than about 30 miles from San Luis Obispo; Facebook results can include far-away listings, so check their location.
+              The script output lists new used computer and laptop listings from OfferUp, Facebook Marketplace and Craigslist around San Luis Obispo and the San Fernando Valley (Northridge, Granada Hills, Porter Ranch, Van Nuys), plus eBay and Slickdeals frontpage deals, one per line as price | title | location | link.
+              Skip listings more than about 30 miles from San Luis Obispo or more than about 20 miles from Northridge; Facebook and Craigslist results can include far-away listings, so check their location. OfferUp labels anything in the city of Los Angeles as Los Angeles, CA, which includes the Valley neighborhoods; OfferUp already limits to the radius, so keep those.
               eBay lines are used listings shipped from anywhere in the US with location shipped, and the eBay condition grade in parentheses at the end of the title, followed after the link by | seller notes: the seller's condition notes and description: ignore the distance rule for them and judge the price including shipping.
               Slickdeals lines are new online retail deals with location online and the price in the title: keep only computer, laptop and PC part deals, and judge them against the usual retail price instead of used prices.
               Pick deals for Edward: laptops, desktops and PC parts (GPUs, CPUs, RAM, SSDs, motherboards, power supplies) priced below the typical used price for that model and spec, okay deals included. Use web search only when unsure of a typical price.

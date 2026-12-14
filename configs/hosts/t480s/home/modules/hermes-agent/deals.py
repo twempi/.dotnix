@@ -21,16 +21,18 @@ HEADERS = {
     "Sec-Fetch-User": "?1",
     "Upgrade-Insecure-Requests": "1",
 }
-# Search area: San Luis Obispo. OfferUp reads it from this cookie, else guesses from the IP.
-LATITUDE, LONGITUDE = 35.2828, -120.6596
-OFFERUP_LOCATION = urllib.parse.quote(json.dumps({
-    "city": "San Luis Obispo", "state": "CA", "zipCode": "93401",
-    "latitude": LATITUDE, "longitude": LONGITUDE, "source": "manual",
-}))
-# Wide enough to reach Paso Robles and Santa Maria from SLO.
-RADIUS_MILES = 30
-# Facebook's San Luis Obispo page ID; logged out, Facebook ignores the radius. An unknown slug falls back to IP location.
-FACEBOOK_CITY = "113468615330042"
+# Local search areas. OfferUp reads its area from a cookie, else guesses from the IP.
+# facebook is the Marketplace page ID; logged out, Facebook ignores the radius, and an unknown slug falls back to IP location.
+# craigslist is the area slug; the lat/lon and radius pick the listings.
+AREAS = [
+    # 30 miles reaches Paso Robles and Santa Maria from SLO.
+    {"name": "SLO", "city": "San Luis Obispo", "zip": "93401", "lat": 35.2828, "lon": -120.6596,
+     "radius": 30, "facebook": "113468615330042", "craigslist": "slo"},
+    # 20 miles from Northridge covers the SFV plus Santa Clarita, Simi Valley, Burbank and Glendale.
+    # Facebook has no SFV page; this is its Los Angeles page.
+    {"name": "SFV", "city": "Northridge", "zip": "91324", "lat": 34.2381, "lon": -118.5301,
+     "radius": 20, "facebook": "110955175595189", "craigslist": "losangeles"},
+]
 # Broad terms; the agent filters out the noise they bring in.
 QUERIES = ["thinkpad", "gaming laptop", "desktop", "gaming pc", "pc parts", "computer parts", "zephyrus g14"]
 CRAIGSLIST_CATEGORIES = ["sya", "syp"]  # computers, computer parts
@@ -43,8 +45,12 @@ def fetch(url, cookie=""):
     return urllib.request.urlopen(request, timeout=30).read().decode()
 
 
-def offerup(query):
-    page = fetch("https://offerup.com/search?" + urllib.parse.urlencode({"q": query, "radius": RADIUS_MILES}), "ou.location=" + OFFERUP_LOCATION)
+def offerup(area, query):
+    location = urllib.parse.quote(json.dumps({
+        "city": area["city"], "state": "CA", "zipCode": area["zip"],
+        "latitude": area["lat"], "longitude": area["lon"], "source": "manual",
+    }))
+    page = fetch("https://offerup.com/search?" + urllib.parse.urlencode({"q": query, "radius": area["radius"]}), "ou.location=" + location)
     data = json.loads(re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', page, re.S).group(1))
     for tile in data["props"]["pageProps"]["searchFeedResponse"]["looseTiles"]:
         if listing := tile.get("listing"):
@@ -57,9 +63,9 @@ def div_text(item, name):
     return html.unescape(match.group(1)) if match else "?"
 
 
-def craigslist(category):
-    params = urllib.parse.urlencode({"cat": category, "lat": LATITUDE, "lon": LONGITUDE, "search_distance": RADIUS_MILES})
-    page = fetch("https://www.craigslist.org/search/area/slo?" + params)
+def craigslist(area, category):
+    params = urllib.parse.urlencode({"cat": category, "lat": area["lat"], "lon": area["lon"], "search_distance": area["radius"]})
+    page = fetch(f"https://www.craigslist.org/search/area/{area['craigslist']}?" + params)
     for item in page.split('<li class="cl-static-search-result"')[1:]:
         yield (re.search(r'href="([^"]+)"', item).group(1),
                div_text(item, "title"), div_text(item, "price"), div_text(item, "location"))
@@ -77,8 +83,8 @@ def find_listings(node, found):
             find_listings(value, found)
 
 
-def facebook(path):
-    page = fetch(f"https://www.facebook.com/marketplace/{FACEBOOK_CITY}/{path}")
+def facebook(area, path):
+    page = fetch(f"https://www.facebook.com/marketplace/{area['facebook']}/{path}")
     found = {}
     for blob in re.findall(r'<script type="application/json"[^>]*>(.*?)</script>', page, re.S):
         find_listings(json.loads(blob), found)
@@ -157,11 +163,13 @@ def ebay_notes(item_id):
     return " ".join(html.unescape(text).split())[:1000]
 
 
-sources = [(f"OfferUp '{q}'", offerup, q) for q in QUERIES]
-sources += [(f"Facebook '{q}'", facebook, "search?" + urllib.parse.urlencode({"query": q, "sortBy": "creation_time_descend"})) for q in QUERIES]
-# The computers category holds laptops, desktops and parts whatever their titles say.
-sources += [("Facebook computers", facebook, "computers?sortBy=creation_time_descend")]
-sources += [(f"Craigslist {c}", craigslist, c) for c in CRAIGSLIST_CATEGORIES]
+sources = []
+for a in AREAS:
+    sources += [(f"{a['name']} OfferUp '{q}'", functools.partial(offerup, a), q) for q in QUERIES]
+    sources += [(f"{a['name']} Facebook '{q}'", functools.partial(facebook, a), "search?" + urllib.parse.urlencode({"query": q, "sortBy": "creation_time_descend"})) for q in QUERIES]
+    # The computers category holds laptops, desktops and parts whatever their titles say.
+    sources += [(f"{a['name']} Facebook computers", functools.partial(facebook, a), "computers?sortBy=creation_time_descend")]
+    sources += [(f"{a['name']} Craigslist {c}", functools.partial(craigslist, a), c) for c in CRAIGSLIST_CATEGORIES]
 sources += [("Slickdeals", slickdeals, None)]
 # sources += [("Reddit hardwareswap", reddit, None)]
 sources += [(f"eBay '{q}'", ebay, q) for q in QUERIES]
