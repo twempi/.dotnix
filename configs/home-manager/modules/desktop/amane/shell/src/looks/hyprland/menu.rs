@@ -147,15 +147,15 @@ fn input_bar(picker: &Picker, width: f32, height: f32, base: &[Color; 16]) -> Co
         parts.push(Box::new(ui::text(&picker.prompt, TEXT, MENU_FONT).color(base[5]).elide()));
     } else if picker.style != Style::Grid {
         // the wallpaper grid has no search, its letters move the selection (see key)
-        parts.push(Box::new(
-            TextInput::new(INPUT)
-                .size(TEXT)
-                .color(base[5])
-                .placeholder("Search...")
-                .focused()
-                .on_change(typed)
-                .on_submit(submitted),
-        ));
+        let entry = TextInput::new(INPUT)
+            .size(TEXT)
+            .color(base[5])
+            .placeholder(if picker.password { "" } else { "Search..." })
+            .focused()
+            .on_change(typed)
+            .on_submit(submitted);
+
+        parts.push(Box::new(if picker.password { entry.password() } else { entry }));
     }
 
     Column::new(vec![

@@ -56,6 +56,7 @@
         "Mod4+Space" = "exec amane-launcher";
         "Mod4+U" = "exec amane-emoji";
         "Mod4+Y" = "exec amane-clipboard";
+        "Mod4+Shift+P" = "exec amane-passwords";
 
         # Move focus
         "Mod4+H" = "focus left";

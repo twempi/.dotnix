@@ -60,6 +60,8 @@ pub struct Picker {
     keys: Vec<(char, i32)>,
     // the emoji picker asks for an outline emoji font, amane can't draw color ones
     pub font: String,
+    // amane-dmenu -password: the search box hides what is typed, for amane-passwords' master password
+    pub password: bool,
 }
 
 impl Service for Picker {
@@ -232,6 +234,7 @@ pub fn dmenu(arguments: &[String]) -> String {
         entries: read("items").lines().map(parse_row).collect(),
         keys,
         font: read("font").trim().to_string(),
+        password: read("password").trim() == "1",
         ..Picker::default()
     };
 

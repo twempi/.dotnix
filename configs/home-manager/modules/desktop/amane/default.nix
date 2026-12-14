@@ -145,6 +145,12 @@
           printf '%s\n' "$choice" | cliphist decode | wl-copy
         '';
       })
+
+      (pkgs.writeShellApplication {
+        name = "amane-passwords";
+        runtimeInputs = [dmenu] ++ (with pkgs; [bitwarden-cli jq wl-clipboard libnotify coreutils]);
+        text = builtins.readFile ./scripts/passwords.sh;
+      })
     ];
 
     # The stylix palette; the shell watches this file, so theme-switch recolors it live.

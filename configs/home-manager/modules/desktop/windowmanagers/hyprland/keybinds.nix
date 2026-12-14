@@ -131,6 +131,7 @@
           (bind (modKey "Space") (execCmd "amane-launcher"))
           (bind (modKey "U") (execCmd "amane-emoji"))
           (bind (modKey "Y") (execCmd "amane-clipboard"))
+          (bind (modKey "SHIFT + P") (execCmd "amane-passwords"))
 
           # Move focus with mod + HJKL(Vim keys)
           (bind (modKey "H") (lua ''hl.dsp.focus({ direction = "left" })''))

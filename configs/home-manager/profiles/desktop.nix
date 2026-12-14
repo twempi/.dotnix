@@ -114,6 +114,7 @@ in {
       artcraft
       feh
       bitwarden
+      protonvpn
     ];
   };
 }

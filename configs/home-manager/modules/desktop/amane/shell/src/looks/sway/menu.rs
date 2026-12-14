@@ -153,10 +153,11 @@ fn input_bar(picker: &Picker, width: f32, base: &[Color; 16]) -> Rectangle {
     let entry = TextInput::new(INPUT)
         .size(MENU_TEXT)
         .color(base[5])
-        .placeholder("Search...")
+        .placeholder(if picker.password { "" } else { "Search..." })
         .focused()
         .on_change(typed)
         .on_submit(submitted);
+    let entry = if picker.password { entry.password() } else { entry };
 
     let mut parts: Vec<Box<dyn Widget>> = vec![Box::new(prompt)];
 
