@@ -117,6 +117,8 @@ in {
           qbittorrent
           geogebra
           syncthing
+          # Extensions and startpage for the helium-browser cask.
+          helium
         ];
 
         _module.args.hostname = "macboob";
