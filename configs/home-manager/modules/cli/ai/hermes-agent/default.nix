@@ -62,6 +62,20 @@
           ctx.register_skill("grill-me", Path(__file__).parent / "skills/grill-me/SKILL.md")
       EOF
     '';
+    # Catalog pin of advanced-delegation 1.2.0 (model_map routes for delegate_task).
+    advancedDelegationSrc = pkgs.fetchFromGitHub {
+      owner = "NousResearch";
+      repo = "hermes-official-plugins";
+      rev = "610da681bc9d1ce86b7ce600ace33d3e614d09c9";
+      hash = "sha256-Jdq7RHXyyBrXOdItVBLtXYbY/okv5hKpddZA2h1Yf8k=";
+    };
+    # The Nix-built core reports version 0.0.0, which fails the manifest's requires_hermes >=0.22.5
+    # gate even though the pinned core has the delegation-provider seam that gate stands for.
+    advancedDelegationPlugin = pkgs.runCommand "hermes-advanced-delegation-1.2.0" {} ''
+      cp -r ${advancedDelegationSrc}/advanced-delegation $out
+      chmod u+w $out $out/plugin.yaml
+      sed -i '/^requires_hermes:/d' $out/plugin.yaml
+    '';
     # The Hermes plugin and its HTTP client; keep in step with the t480s-hindsight server image.
     hindsightSrc = pkgs.fetchFromGitHub {
       owner = "vectorize-io";
@@ -92,13 +106,45 @@
       inputs.hermes-agent.homeManagerModules.default
       # Desktop sessions need model.default; with nous.guest off there is no trial-model fallback.
       # settings merges with recursiveUpdate in definition order (mkDefault is not resolved inside it),
-      # so mkBefore lets a host's own settings.model (t480s) win. /model still switches per session.
+      # so mkBefore lets a host's own settings.model and settings.delegation (t480s) win. /model still switches per session.
       {
         services.hermes-agent.settings = lib.mkBefore {
           model = {
             default = "gpt-6.2-sol";
             provider = "openai-codex";
             base_url = "https://chatgpt.com/backend-api/codex";
+          };
+
+          # Routes cheapest first (the plugin's model-routing skill reads them as a ladder).
+          # Only names and descriptions reach the model; a route without credentials on a host is refused, not rerouted.
+          delegation = {
+            backend = "model_map";
+            backends.model_map = {
+              default = "standard";
+              options = [
+                {
+                  name = "fast";
+                  description = "Quick and cheap: reading or transcribing screenshots and images, lookups, summaries, mechanical edits.";
+                  provider = "openai-codex";
+                  model = "gpt-6.2-sol";
+                  reasoning_effort = "low";
+                }
+                {
+                  name = "standard";
+                  description = "Default: normal coding and userscript changes, writing notes or study-guide sections, web research.";
+                  provider = "openai-codex";
+                  model = "gpt-6.2-sol";
+                  reasoning_effort = "medium";
+                }
+                {
+                  name = "deep";
+                  description = "Slow and costly: hard debugging, tricky multi-file changes, checking homework or exam solutions, design decisions.";
+                  provider = "anthropic";
+                  model = "claude-opus-5-5";
+                  reasoning_effort = "high";
+                }
+              ];
+            };
           };
         };
       }
@@ -144,7 +190,7 @@
         web.extract_backend = "firecrawl";
 
         # Plugins are opt-in. This list replaces one written by `hermes plugins enable`.
-        plugins.enabled = ["ponytail" "humanizer" "grill-me"];
+        plugins.enabled = ["ponytail" "humanizer" "grill-me" "advanced-delegation"];
       };
 
       # Hermes reads SOUL.md from HERMES_HOME. Replaced on every activation.
@@ -177,6 +223,7 @@
       ".hermes/plugins/rea".source = "${reaPlugins}/rea";
       ".hermes/plugins/humanizer".source = humanizerPlugin;
       ".hermes/plugins/grill-me".source = grillMePlugin;
+      ".hermes/plugins/advanced-delegation".source = advancedDelegationPlugin;
       ".hermes/plugins/memory-wiki".source = "${memoryWikiPlugins}/memory-wiki";
       # Injects the ponytail ruleset before each model call, like the Claude Code and Codex hooks.
       ".hermes/plugins/ponytail".source = inputs.ponytail-plugin;

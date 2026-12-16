@@ -42,6 +42,13 @@
           base_url = "https://chatgpt.com/backend-api/codex";
         };
 
+        # Subagents stay on the same cheap model instead of the shared model routes.
+        delegation = {
+          backend = "default";
+          provider = "openai-codex";
+          model = "gpt-6-luna";
+        };
+
         # Hermes scrubs secrets from the terminal and cron scripts unless they are listed here.
         terminal.env_passthrough = ["CALENDAR_PERSONAL_ICS" "CALENDAR_SCHOOL_ICS" "EBAY_CLIENT_ID" "EBAY_CLIENT_SECRET"];
 
