@@ -11,6 +11,13 @@
       rev = "1690b63a4790cb821fb6a319ba524815d4e09411";
       hash = "sha256-F9Q0ltt5lwH/L6+boUYn1VTbeyiPhSG8viWfPmXZUO4=";
     };
+    # Hermes forwards only a few env vars to MCP servers, so REA's Ghidra/JDK paths go in its mcp.json.
+    reaPlugin = pkgs.runCommand "hermes-rea" {nativeBuildInputs = [pkgs.jq];} ''
+      cp -r ${reaPlugins}/rea $out
+      chmod u+w $out $out/mcp.json
+      jq '.mcpServers.rea.env += {GHIDRA_INSTALL_DIR: "${pkgs.ghidra}/lib/ghidra", JAVA_HOME: "${pkgs.jdk21}/lib/openjdk"}' \
+        ${reaPlugins}/rea/mcp.json > $out/mcp.json
+    '';
     memoryWikiPlugins = pkgs.fetchFromGitHub {
       owner = "NousResearch";
       repo = "hermes-official-plugins";
@@ -209,6 +216,8 @@
         [Service]
         ExecStart=
         ExecStart=${config.home.profileDirectory}/bin/hermes gateway run
+        # The generated unit's FHS-only PATH hides NixOS tools (ps etc.) from the gateway and its MCP servers.
+        Environment=PATH=${config.home.profileDirectory}/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:${config.home.homeDirectory}/.local/bin:/usr/bin:/bin
       '';
     };
 
@@ -220,7 +229,7 @@
     );
 
     home.file = {
-      ".hermes/plugins/rea".source = "${reaPlugins}/rea";
+      ".hermes/plugins/rea".source = reaPlugin;
       ".hermes/plugins/humanizer".source = humanizerPlugin;
       ".hermes/plugins/grill-me".source = grillMePlugin;
       ".hermes/plugins/advanced-delegation".source = advancedDelegationPlugin;

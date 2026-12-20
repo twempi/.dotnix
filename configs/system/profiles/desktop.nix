@@ -34,6 +34,7 @@ in {
       handy
       helium
       idescriptor
+      ipad-mirror
       bt-dualboot
     ];
 

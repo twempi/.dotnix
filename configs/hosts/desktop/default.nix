@@ -32,7 +32,10 @@ in {
       # desktop-comfyui
     ];
 
-    networking.hostName = "desktop";
+    networking = {
+      networkmanager.wifi.powersave = false;
+      hostName = "desktop";
+    };
 
     home-manager.users = lib.mkForce {};
   };

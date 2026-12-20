@@ -6,6 +6,7 @@
       pdfcraft
       lightcraft
       cadcraft
+      filmcraft
     ];
   };
 }
