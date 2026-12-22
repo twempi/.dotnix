@@ -1028,11 +1028,11 @@
     "kalshi-trader-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797153354,
-        "narHash": "sha256-4ZQ3xbYrQ7QClRBTwybM5sjmK2UoJJaKIQ4PjoctYFU=",
+        "lastModified": 1797933221,
+        "narHash": "sha256-17/kZy0Th8ipCqNZ4hOq6D1oo/kTt9FNn++ZLh96g1c=",
         "owner": "twempi",
         "repo": "kalshi-trader",
-        "rev": "e310f5db12ad2cdf83d40a3c139f108294b0201d",
+        "rev": "efe933f957d1ef53edd596e7d5ecb3f74cfb3837",
         "type": "github"
       },
       "original": {
@@ -1981,11 +1981,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1797202204,
-        "narHash": "sha256-yKS1raHKFkpPR1t868jPZ/31ab367Dg348yxVDdpIPE=",
+        "lastModified": 1797933246,
+        "narHash": "sha256-MKSNhDtzJdlZ6PRy7q+40bvwKwN2mzDQOWS6JUCEDGc=",
         "owner": "twempi",
         "repo": "nix-inputs",
-        "rev": "6ac0f2b3f84e54ed68da333b0a69ba12a3fa4b79",
+        "rev": "83ba0bf87420cca1e699536b200fccef0e91dd9f",
         "type": "github"
       },
       "original": {

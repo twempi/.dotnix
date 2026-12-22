@@ -45,6 +45,7 @@
             { key = "c", path = "~/.config", desc = "Config" },
             { key = "n", path = "~/.dotnix", desc = "Nix Config" },
             { key = "p", path = "~/Pictures", desc = "Pictures" },
+            { key = "P", path = "~/Projects", desc = "Projects" },
             { key = { "l", "s" }, path = "~/.local/share", desc = "Local share" },
             { key = { "l", "b" }, path = "~/.local/bin", desc = "Local bin" },
             { key = { "l", "t" }, path = "~/.local/state", desc = "Local state" },

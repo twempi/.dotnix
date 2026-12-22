@@ -3,6 +3,7 @@ import fcntl
 import glob
 import json
 import os
+import signal
 import struct
 import subprocess
 import sys
@@ -23,8 +24,12 @@ def attr(sysdir, name):
     return open(f"{sysdir}/{name}").read().strip()
 
 
-def ioctl(sysdir, req, arg):
-    with open(f"/dev/bus/usb/{int(attr(sysdir, 'busnum')):03d}/{int(attr(sysdir, 'devnum')):03d}", "wb") as f:
+def usb_node(sysdir):
+    return f"/dev/bus/usb/{int(attr(sysdir, 'busnum')):03d}/{int(attr(sysdir, 'devnum')):03d}"
+
+
+def ioctl(node, req, arg):
+    with open(node, "wb") as f:
         try:
             fcntl.ioctl(f, req, arg)
         except OSError:
@@ -59,19 +64,24 @@ def window_open():
 dev = ipad()
 # shortcut: assumes the QuickTime config is the last one (true for current iPads); parse descriptors if that changes.
 if attr(dev, "bConfigurationValue") == attr(dev, "bNumConfigurations"):
-    ioctl(dev, USBDEVFS_RESET, 0)  # stale session from a previous run: back to normal mode first
+    ioctl(usb_node(dev), USBDEVFS_RESET, 0)  # stale session from a previous run: back to normal mode first
     time.sleep(3)
     dev = ipad()
 # Vendor request 0x52 wIndex=2 enables the hidden QuickTime config (what `qvh activate` sends; that command hangs).
-ioctl(dev, USBDEVFS_CONTROL, struct.pack("@BBHHHIP", 0x40, 0x52, 0, 2, 0, 1000, 0))
+ioctl(usb_node(dev), USBDEVFS_CONTROL, struct.pack("@BBHHHIP", 0x40, 0x52, 0, 2, 0, 1000, 0))
 time.sleep(1)
 wait_for_usbmuxd()
+node = usb_node(dev)  # Activation re-enumerates the iPad; a replug gets a different address.
 
-proc = subprocess.Popen([QVH, "gstreamer"], stderr=subprocess.DEVNULL)  # stderr: per-device libusb warnings
+proc = subprocess.Popen([QVH, "gstreamer"], stderr=subprocess.DEVNULL, start_new_session=True)
 try:
+    signal.signal(signal.SIGHUP, signal.default_int_handler)
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     seen = False
     while proc.poll() is None:  # qvh ignores its window closing and hangs on Ctrl+C, so watch the window instead
         time.sleep(1)
+        if not os.path.exists(node):
+            break
         is_open = window_open()
         if seen and is_open is False:
             break
@@ -79,4 +89,16 @@ try:
 except KeyboardInterrupt:
     pass
 finally:
-    proc.kill()
+    if proc.poll() is None:
+        proc.send_signal(signal.SIGINT)  # qvh releases QuickTime before draining GStreamer.
+    try:
+        proc.wait(timeout=8)  # Two device acknowledgements can take three seconds each.
+    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+        proc.kill()
+        proc.wait()
+    try:
+        if usb_node(dev) == node and attr(dev, "bConfigurationValue") == attr(dev, "bNumConfigurations"):
+            # Retry only the QuickTime disable request, never reset a normal USB connection.
+            ioctl(node, USBDEVFS_CONTROL, struct.pack("@BBHHHIP", 0x40, 0x52, 0, 0, 0, 1000, 0))
+    except FileNotFoundError:
+        pass  # Unplugged during shutdown.
