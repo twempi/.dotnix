@@ -121,15 +121,6 @@
       }
     );
 
-    # macOS keeps Chromium's user data dir, External Extensions included, in Application Support.
-    # Canvas Local Archive is left out there: its private CRX only builds on Linux.
-    home.file = lib.mkIf (!isLinux) (
-      lib.mapAttrs' (name: lib.nameValuePair "Library/Application Support/${name}")
-      (removeAttrs extensions.webStore.configFiles [
-        "net.imput.helium/External Extensions/${inputs.twempi.lib.canvas-local-archive.extension.id}.json"
-      ])
-    );
-
     home.activation.heliumProfilePreferences = lib.mkIf isLinux (import ./_activation.nix {
       inherit heliumProfileDir lib pkgs profilePreferences;
     });
