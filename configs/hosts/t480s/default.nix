@@ -38,6 +38,7 @@ in {
       t480s-hermes-agent
       t480s-hindsight
       t480s-homepage
+      t480s-sure
     ];
 
     home-manager.users.edward.imports = [homeManager.t480s];

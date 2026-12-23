@@ -58,6 +58,12 @@
               };
             }
             {
+              Sure = {
+                href = url "sure" 3000;
+                icon = "sure.png";
+              };
+            }
+            {
               KalshiBot = {
                 href = url "kalshi-trader" 8787;
                 icon = "kalshi.png";

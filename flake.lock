@@ -254,11 +254,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797465711,
-        "narHash": "sha256-Q1ATjvJN+pK5WSoK0m31IeozF1Bj72/CKhe/3Tksjs0=",
+        "lastModified": 1797998509,
+        "narHash": "sha256-wI35Ogn2T+QDwIQ96Gx02GfbLqFeN/ZjeOp/JfpOsNw=",
         "owner": "sadjow",
         "repo": "claude-code-nix",
-        "rev": "85c53b09f4d05f34b94749c499f33a404c49dfbd",
+        "rev": "d6b67cc7cf8899ff0a5ef344b2973f84d621cf40",
         "type": "github"
       },
       "original": {
@@ -461,6 +461,27 @@
         "owner": "hercules-ci",
         "repo": "flake-parts",
         "rev": "17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_6": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "sure-nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1772408722,
+        "narHash": "sha256-rHuJtdcOjK7rAHpHphUb1iCvgkU3GpfvicLMwwnfMT0=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "f20dc5d9b8027381c474144ecabc9034d6a839a3",
         "type": "github"
       },
       "original": {
@@ -1585,6 +1606,7 @@
         "spicetify-nix": "spicetify-nix",
         "spotify-player": "spotify-player",
         "stylix": "stylix",
+        "sure-nix": "sure-nix",
         "tt-schemes": "tt-schemes",
         "twempi": "twempi"
       }
@@ -1697,6 +1719,28 @@
       "original": {
         "owner": "nix-community",
         "repo": "stylix",
+        "type": "github"
+      }
+    },
+    "sure-nix": {
+      "inputs": {
+        "flake-parts": "flake-parts_6",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797329751,
+        "narHash": "sha256-s2UzCc7ksoRaWIRoz6la1UnbjoOal+vM2u/caw29gLY=",
+        "owner": "nSimonFR",
+        "repo": "sure-nix",
+        "rev": "298b0039c1ea82bf805d63bab07057c4fd5ca23d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nSimonFR",
+        "repo": "sure-nix",
+        "rev": "298b0039c1ea82bf805d63bab07057c4fd5ca23d",
         "type": "github"
       }
     },

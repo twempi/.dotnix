@@ -124,6 +124,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    sure-nix = {
+      url = "github:nSimonFR/sure-nix/298b0039c1ea82bf805d63bab07057c4fd5ca23d";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     milli-nvim = {
       url = "github:Amansingh-afk/milli.nvim";
       flake = false;
