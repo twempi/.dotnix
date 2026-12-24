@@ -34,7 +34,7 @@ AREAS = [
      "radius": 20, "facebook": "110955175595189", "craigslist": "losangeles"},
 ]
 # Broad terms; the agent filters out the noise they bring in.
-QUERIES = ["thinkpad", "gaming laptop", "desktop", "gaming pc", "pc parts", "computer parts", "zephyrus g14"]
+QUERIES = ["gaming laptop", "desktop", "gaming pc", "pc parts", "computer parts", "zephyrus g14"]
 CRAIGSLIST_CATEGORIES = ["sya", "syp"]  # computers, computer parts
 EBAY_CATEGORY = "58058"  # Computers/Tablets & Networking
 SEEN = Path.home() / ".hermes/deals-seen.json"

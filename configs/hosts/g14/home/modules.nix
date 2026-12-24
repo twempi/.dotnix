@@ -27,5 +27,11 @@ in {
     ];
 
     _module.args.hostname = "g14";
+
+    # llama.cpp from g14-llama-cpp, listed in the model picker; the default model is unchanged.
+    services.hermes-agent.settings.providers.llama-cpp = {
+      name = "llama.cpp (local)";
+      api = "http://127.0.0.1:8080/v1";
+    };
   };
 }

@@ -24,6 +24,7 @@ in {
       g14-battery
       g14-graphics
       g14-display-sessions
+      g14-llama-cpp
     ];
 
     networking = {
