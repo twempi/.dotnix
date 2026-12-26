@@ -37,7 +37,19 @@ AREAS = [
 QUERIES = ["gaming laptop", "desktop", "gaming pc", "pc parts", "computer parts", "zephyrus g14"]
 CRAIGSLIST_CATEGORIES = ["sya", "syp"]  # computers, computer parts
 EBAY_CATEGORY = "58058"  # Computers/Tablets & Networking
+# Broad searches also return furniture, clothes and groceries; only titles matching this reach the agent.
+COMPUTER = re.compile(
+    r"laptop|notebook|chromebook|macbook|\bi?mac\b|computer|computadora|desktop|workstation|server|(?<!\d )(?<!\d-)\bpcs?\b"
+    r"|gaming (set ?up|rig)|\b[gc]pu\b|processor|motherboard|\bram\b(?! ?\d500)|ddr\d|\bssd|nvme|\bhdd|\bsata\b|hard (drive|disk)"
+    r"|power supply|\bpsu\b|graphics|geforce|nvidia|radeon|\b[rg]tx|\brx ?\d{3,4}|\d{4} ?(ti|xtx?|super|x3d)\b"
+    r"|\bamd\b|ryzen|threadripper|intel\b|xeon|\bi[3579]\b"
+    r"|\b(hp|dell|lenovo|asus|acer|msi|razer|alienware|gigabyte|asrock|evga|zotac|beelink|nuc)\b"
+    r"|thinkpad|thinkcentre|optiplex|latitude|zephyrus|\brog\b|legion|omen\b|predator|surface (pro|laptop|book|go)",
+    re.IGNORECASE)
+ALERT_AFTER = 3  # failed checks in a row before a site counts as blocked; one-off timeouts are common
 SEEN = Path.home() / ".hermes/deals-seen.json"
+STATE = Path.home() / ".hermes/deals-state.json"  # failed checks per site, and the last lines sent to the agent
+JOBS = Path.home() / ".hermes/cron/jobs.json"
 
 
 def fetch(url, cookie=""):
@@ -88,9 +100,6 @@ def facebook(area, path):
     found = {}
     for blob in re.findall(r'<script type="application/json"[^>]*>(.*?)</script>', page, re.S):
         find_listings(json.loads(blob), found)
-    # A blocked or changed page still returns 200, so an empty result is the only failure signal.
-    if not found:
-        raise ValueError("no listings on the page")
     for listing_id, listing in found.items():
         if not (listing.get("is_sold") or listing.get("is_pending")):
             place = (listing.get("location") or {}).get("reverse_geocode") or {}
@@ -165,37 +174,43 @@ def ebay_notes(item_id):
 
 sources = []
 for a in AREAS:
-    sources += [(f"{a['name']} OfferUp '{q}'", functools.partial(offerup, a), q) for q in QUERIES]
-    sources += [(f"{a['name']} Facebook '{q}'", functools.partial(facebook, a), "search?" + urllib.parse.urlencode({"query": q, "sortBy": "creation_time_descend"})) for q in QUERIES]
+    sources += [("OfferUp", functools.partial(offerup, a), q) for q in QUERIES]
+    sources += [("Facebook", functools.partial(facebook, a), "search?" + urllib.parse.urlencode({"query": q, "sortBy": "creation_time_descend"})) for q in QUERIES]
     # The computers category holds laptops, desktops and parts whatever their titles say.
-    sources += [(f"{a['name']} Facebook computers", functools.partial(facebook, a), "computers?sortBy=creation_time_descend")]
-    sources += [(f"{a['name']} Craigslist {c}", functools.partial(craigslist, a), c) for c in CRAIGSLIST_CATEGORIES]
+    sources += [("Facebook", functools.partial(facebook, a), "computers?sortBy=creation_time_descend")]
+    sources += [("Craigslist", functools.partial(craigslist, a), c) for c in CRAIGSLIST_CATEGORIES]
 sources += [("Slickdeals", slickdeals, None)]
-# sources += [("Reddit hardwareswap", reddit, None)]
-sources += [(f"eBay '{q}'", ebay, q) for q in QUERIES]
+# sources += [("Reddit", reddit, None)]
+sources += [("eBay", ebay, q) for q in QUERIES]
 
 
 def collect(job):
-    name, source, arg = job
+    site, source, arg = job
     rows = []
     try:
         rows.extend(source(arg))
+        # A blocked or changed page can still return 200, so an empty result counts as a failure.
+        if not rows:
+            raise ValueError("no listings on the page")
     except Exception as error:
-        return rows, f"SOURCE ERROR {name}: {error!r}"
-    return rows, None
+        return site, rows, repr(error)
+    return site, rows, None
 
 
-# All at once, so one slow source doesn't hold up the rest.
-listings = {}
-with ThreadPoolExecutor(len(sources)) as pool:
-    for rows, error in pool.map(collect, sources):
-        if error:
-            print(error)
-        for url, *rest in rows:
-            listings[url] = rest
-
-seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
-SEEN.write_text(json.dumps(sorted(seen | listings.keys())))
+def site_alerts(results, failing):
+    """Return the updated failed-check counts per site, and an alert for each site that just reached ALERT_AFTER."""
+    errors = {}
+    for site, _, error in results:
+        errors.setdefault(site, []).append(error)
+    # At least half of a site's searches failing means the site is refusing us, not one slow request.
+    down = {site: [e for e in found if e][-1] for site, found in errors.items() if 2 * sum(map(bool, found)) >= len(found)}
+    # Every site at once is our own connection, not a block.
+    if len(down) == len(errors):
+        return failing, []
+    failing = {site: failing.get(site, 0) + 1 for site in down}
+    return failing, [
+        f"SITE ALERT: {site} failed {ALERT_AFTER} checks in a row and may be rate limiting or blocking the deals bot. Last error: {down[site]}"
+        for site, count in failing.items() if count == ALERT_AFTER]
 
 
 def notes_or_unknown(url):
@@ -205,10 +220,34 @@ def notes_or_unknown(url):
         return "?"
 
 
-new_ebay = [url for url in EBAY_ITEM_IDS if url not in seen]
-with ThreadPoolExecutor(16) as pool:
-    notes = dict(zip(new_ebay, pool.map(notes_or_unknown, new_ebay)))
-# Printing nothing makes Hermes skip the agent run.
-for url, (title, price, location) in listings.items():
-    if url not in seen:
-        print(f"{price} | {title} | {location} | {url}" + (f" | seller notes: {notes[url]}" if url in notes else ""))
+def main():
+    # All at once, so one slow source doesn't hold up the rest.
+    with ThreadPoolExecutor(len(sources)) as pool:
+        results = list(pool.map(collect, sources))
+    listings = {url: rest for _, rows, _ in results for url, *rest in rows}
+
+    seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
+    new = {url: rest for url, rest in listings.items() if url not in seen and COMPUTER.search(rest[0])}
+    new_ebay = [url for url in new if url in EBAY_ITEM_IDS]
+    with ThreadPoolExecutor(16) as pool:
+        notes = dict(zip(new_ebay, pool.map(notes_or_unknown, new_ebay)))
+
+    state = json.loads(STATE.read_text()) if STATE.exists() else {"failing": {}, "sent": []}
+    failing, alerts = site_alerts(results, state["failing"])
+    lines = [f"{price} | {title} | {location} | {url}" + (f" | seller notes: {notes[url]}" if url in notes else "")
+             for url, (title, price, location) in new.items()] + alerts
+    # The last run's agent or Discord post failed (AI quota, usually), so nobody saw its lines: send them again.
+    # Hermes updates last_status only when a run ends; a rebuild clears it.
+    last_status = next(job.get("last_status") for job in json.loads(JOBS.read_text())["jobs"] if job["id"] == "local-deals")
+    if last_status not in (None, "ok", "delivery_queued"):
+        # shortcut: keeps the newest 200 lines so a long outage can't outgrow the prompt; raise it if deals get lost.
+        lines = (state["sent"] + lines)[-200:]
+
+    STATE.write_text(json.dumps({"failing": failing, "sent": lines}))
+    SEEN.write_text(json.dumps(sorted(seen | listings.keys())))
+    # Printing nothing makes Hermes skip the agent run.
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
