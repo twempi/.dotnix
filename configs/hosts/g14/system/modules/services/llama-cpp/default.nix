@@ -29,8 +29,9 @@
         device = "Vulkan1";
         # --fit (on by default) places the MoE experts that don't fit in 8 GB VRAM into RAM.
         # Leave more VRAM for model weights while staying above Hermes's 64,000-token minimum.
-        ctx-size = 100000;
+        ctx-size = 65536;
         parallel = 1;
+        # ubatch stays at the default 512: amdgpu.lockup_timeout in g14-graphics covers long submissions.
         cache-type-k = "q8_0";
         cache-type-v = "q8_0";
         flash-attn = "on";
@@ -48,5 +49,7 @@
     # Holds ~21 GB of RAM and wakes the dGPU: start on demand with
     # `sudo systemctl start llama-cpp`.
     systemd.services.llama-cpp.wantedBy = lib.mkForce [];
+    # Come back quickly after a crash instead of the module's 5 min delay.
+    systemd.services.llama-cpp.serviceConfig.RestartSec = lib.mkForce "10s";
   };
 }

@@ -44,22 +44,30 @@ def wait_for_usbmuxd(timeout=15):
     sys.exit("usbmuxd never saw the iPad. Unplug and replug it, then retry.")
 
 
-def titles(node):
-    yield node.get("name")
+def windows(node):
+    yield node
     for child in node.get("nodes", []) + node.get("floating_nodes", []):
-        yield from titles(child)
+        yield from windows(child)
 
 
 def window_open():
-    """True while qvh's GStreamer window (titled "qvh") exists; None if the compositor can't be asked."""
+    """Some GStreamer sinks title the window 'OpenGL Renderer' instead of 'qvh'."""
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         out = subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, text=True).stdout
-        return any(c["title"] == "qvh" for c in json.loads(out or "[]"))
+        return any(c.get("pid") == proc.pid or c["title"] == "qvh" for c in json.loads(out or "[]"))
     if os.environ.get("SWAYSOCK"):
         out = subprocess.run(["swaymsg", "-t", "get_tree"], capture_output=True, text=True).stdout
-        return "qvh" in titles(json.loads(out or "{}"))
+        return any(c.get("pid") == proc.pid or c.get("name") == "qvh" for c in windows(json.loads(out or "{}")))
     return None
 
+
+args, fds = [QVH, "gstreamer"], ()
+if sys.argv[1:]:
+    if len(sys.argv) != 4 or sys.argv[1] != "--pipeline":
+        sys.exit("Usage: mirror-ipad [--pipeline PIPELINE FRAME_FD]")
+    args.extend(sys.argv[1:3])
+    fds = (int(sys.argv[3]),)
+    os.fstat(fds[0])
 
 dev = ipad()
 # shortcut: assumes the QuickTime config is the last one (true for current iPads); parse descriptors if that changes.
@@ -73,7 +81,9 @@ time.sleep(1)
 wait_for_usbmuxd()
 node = usb_node(dev)  # Activation re-enumerates the iPad; a replug gets a different address.
 
-proc = subprocess.Popen([QVH, "gstreamer"], stderr=subprocess.DEVNULL, start_new_session=True)
+proc = subprocess.Popen(args, pass_fds=fds, stderr=subprocess.DEVNULL, start_new_session=True)
+for fd in fds:
+    os.close(fd)
 try:
     signal.signal(signal.SIGHUP, signal.default_int_handler)
     signal.signal(signal.SIGTERM, signal.default_int_handler)
