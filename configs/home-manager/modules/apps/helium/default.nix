@@ -6,6 +6,9 @@
     pkgs,
     ...
   }: let
+    # The Mac installs Helium as a Homebrew cask, so only its data files apply there.
+    inherit (pkgs.stdenv.hostPlatform) isLinux;
+
     startpageOrigin = "https://t480s.tailae03d0.ts.net";
     heliumProfileDir = "Profile";
     startpageDir = "${config.xdg.stateHome}/helium/startpage-extension";
@@ -75,13 +78,13 @@
   in {
     imports = [inputs.helium.homeModules.default];
 
-    programs.helium = {
+    programs.helium = lib.mkIf isLinux {
       enable = true;
       package = heliumPackage;
       flags = heliumFlags;
     };
 
-    xdg.mimeApps = {
+    xdg.mimeApps = lib.mkIf isLinux {
       enable = true;
       defaultApplications = {
         "text/html" = "helium.desktop";
@@ -91,9 +94,9 @@
     };
 
     # Takes priority over the programs.helium binary so every launch applies the theme.
-    home.packages = [(lib.hiPrio heliumLauncher)];
+    home.packages = lib.mkIf isLinux [(lib.hiPrio heliumLauncher)];
 
-    xdg.desktopEntries.helium = {
+    xdg.desktopEntries.helium = lib.mkIf isLinux {
       name = "Helium";
       exec = "${heliumLauncher}/bin/helium %U";
       icon = "helium";
@@ -109,17 +112,18 @@
       ];
     };
 
-    xdg.configFile =
+    xdg.configFile = lib.mkIf isLinux (
       extensions.webStore.configFiles
       # Native messaging host: Canvas Local Archive's PDF conversion and Stylix palette.
       // canvasArchiveHost.configFiles
       // {
         "helium/theme-preferences.json".text = builtins.toJSON themePreferences;
-      };
+      }
+    );
 
-    home.activation.heliumProfilePreferences = import ./_activation.nix {
+    home.activation.heliumProfilePreferences = lib.mkIf isLinux (import ./_activation.nix {
       inherit heliumProfileDir lib pkgs profilePreferences;
-    };
+    });
 
     # Real files, not a symlink: Chromium resolves symlinked extension paths at
     # load time and rejects resources that resolve outside the extension root.
