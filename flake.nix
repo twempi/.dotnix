@@ -27,6 +27,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # No nixpkgs follows, so the kernel and Mesa hit Aurora's binary cache.
+    aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
