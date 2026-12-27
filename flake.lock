@@ -182,6 +182,22 @@
         "type": "github"
       }
     },
+    "block-blast-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798323258,
+        "narHash": "sha256-GYcpzIp7mHyAxfhNJCocAOxWvRE1Vc8K2OG8AmeHqa0=",
+        "owner": "twempi",
+        "repo": "block-blast",
+        "rev": "a955cf0864c90bbe9d5f05373d803af27c325213",
+        "type": "github"
+      },
+      "original": {
+        "owner": "twempi",
+        "repo": "block-blast",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -661,11 +677,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796575774,
-        "narHash": "sha256-trbiA7FU1ee852nC5YO1+TXZgkmWZtzmeWZU9BFWefA=",
+        "lastModified": 1797604894,
+        "narHash": "sha256-gfy0WLkhKqyWZ35ar75zTik7xpjmbXxo1ZGZ1Xa2Rjk=",
         "owner": "oxcl",
         "repo": "nix-flake-helium-browser",
-        "rev": "8586f6e27519702bf8b49bbbd1ed880a061d9e3d",
+        "rev": "9db24f88937943a467cf628b225264df0947555b",
         "type": "github"
       },
       "original": {
@@ -2218,6 +2234,7 @@
     },
     "twempi": {
       "inputs": {
+        "block-blast-src": "block-blast-src",
         "canvas-scraper-src": "canvas-scraper-src",
         "gesturelight-src": "gesturelight-src",
         "kalshi-trader-src": "kalshi-trader-src",
@@ -2231,11 +2248,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1797933246,
-        "narHash": "sha256-MKSNhDtzJdlZ6PRy7q+40bvwKwN2mzDQOWS6JUCEDGc=",
+        "lastModified": 1798323270,
+        "narHash": "sha256-YGrYlQG0y7FnxElxpP4CISW6O67SgsgMHvfaMGQq5vY=",
         "owner": "twempi",
         "repo": "nix-inputs",
-        "rev": "83ba0bf87420cca1e699536b200fccef0e91dd9f",
+        "rev": "932ef8785e5ae930f745380cc5c94b4734c8aad8",
         "type": "github"
       },
       "original": {

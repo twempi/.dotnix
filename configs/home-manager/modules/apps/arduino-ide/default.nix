@@ -12,7 +12,8 @@
         ${pkgs.arduino-ide}/bin/arduino-ide "$@"
     '';
   in {
-    home.packages = [
+    # No ARM Linux build.
+    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
       pkgs.arduino-ide
       (lib.meta.hiPrio arduinoIde)
     ];

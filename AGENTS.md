@@ -34,11 +34,11 @@ Change the configuration carefully, minimally, and in a way that fits the existi
 - `configs/system` contains shared NixOS base configuration, profiles, and modules.
 - `configs/home-manager` contains shared Home Manager base configuration, profiles, modules, and desktop application/tool configuration.
 - `configs/hosts/<host>` contains host-specific NixOS imports, hardware configuration, system modules, and Home Manager overrides. `default.nix` defines the NixOS output and the `nixos.<host>` module, including the host's system modules, and `home/modules.nix` defines the Home Manager output and the `homeManager.<host>` module.
-- Home Manager reaches each host differently. `desktop` and `g14` use only the standalone `edward-<host>` output; their NixOS generations force `home-manager.users` empty. `t480s` also applies `homeManager.t480s` through its NixOS generation, so a Home Manager change there affects both `t480s` and `edward-t480s`.
+- Home Manager reaches each host differently. `desktop`, `g14`, and `nixboob` use only the standalone `edward-<host>` output; their NixOS generations force `home-manager.users` empty. `t480s` also applies `homeManager.t480s` through its NixOS generation, so a Home Manager change there affects both `t480s` and `edward-t480s`.
 
-Current NixOS hosts are `desktop`, `g14`, `t480s`, and `nixboob`. Current Home Manager outputs are `edward-desktop`, `edward-g14`, and `edward-t480s`. The Linux PCs are `x86_64-linux`.
+Current NixOS hosts are `desktop`, `g14`, `t480s`, and `nixboob`. Current Home Manager outputs are `edward-desktop`, `edward-g14`, `edward-t480s`, and `edward-nixboob`. The Linux PCs are `x86_64-linux`.
 
-The MacBook has two hosts: `macboob` (macOS, `darwinConfigurations.macboob`, `aarch64-darwin`) and `nixboob` (NixOS through Aurora Silicon, `aarch64-linux`). Both apply Home Manager through the system rebuild. Shared modules they import must stay safe on those platforms. `nixboob` builds from Aurora's own pinned nixpkgs, and needs `configs/hosts/nixboob/_machine.nix` from the installer before it can be activated; treat that file like `_hardware-configuration.nix`.
+The MacBook has two hosts: `macboob` (macOS, `darwinConfigurations.macboob`, `aarch64-darwin`) and `nixboob` (NixOS through Aurora Silicon, `aarch64-linux`). `macboob` applies Home Manager through the system rebuild. `nixboob` imports the same desktop and gaming profiles as `g14`, so shared modules in those profiles must evaluate on `aarch64-linux`; guard x86-only packages with `pkgs.stdenv.hostPlatform.isx86_64`. `nixboob` builds from Aurora's own pinned nixpkgs, and needs `configs/hosts/nixboob/_machine.nix` from the installer before it can be activated; treat that file like `_hardware-configuration.nix`.
 
 ## Host Roles
 

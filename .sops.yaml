@@ -3,6 +3,7 @@ keys:
   - &desktop age1zhvmv086szugp0jzrsk5w23suxuca44ssf7u3k35y48yn5q76vjsa7tkhn
   - &g14 age1j07eq26lvvvdezmd2qax3hsu3fu0zx7hr35rf2j0fq8pt6ynny3snupk6q
   - &t480s age176d9nn80ptv2qghhmx09nk6s4ny9njlq4jpnk62ha64vuunsha5sgdskd7
+  - &nixboob age1gn9xsqxl8936mcdsz844j0dfv6h0v57zh3saxr0mqs4e4w97qp9qv3waq2
 
 creation_rules:
   - path_regex: secrets/[^/]+\.yaml$
@@ -12,3 +13,4 @@ creation_rules:
           - *desktop
           - *g14
           - *t480s
+          - *nixboob

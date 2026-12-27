@@ -12,7 +12,8 @@
     # stylix.targets.spicetify.enable = true;
 
     programs.spicetify = {
-      enable = true;
+      # Spotify has no ARM Linux build.
+      enable = pkgs.stdenv.hostPlatform.isx86_64;
       wayland = true;
       alwaysEnableDevTools = true;
 

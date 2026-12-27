@@ -8,7 +8,7 @@
             postFixup =
               (old.postFixup or "")
               + ''
-                for f in $(find $out -type f -path '*node-pty*/prebuilds/linux-x64/pty.node'); do
+                for f in $(find $out -type f -path '*node-pty*/prebuilds/linux-${final.stdenv.hostPlatform.node.arch}/pty.node'); do
                   patchelf --add-rpath ${final.lib.makeLibraryPath [final.stdenv.cc.cc.lib]} "$f"
                 done
               '';

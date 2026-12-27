@@ -4,7 +4,7 @@
   lib,
   ...
 }: let
-  inherit (config.flake.modules) nixos homeManager;
+  inherit (config.flake.modules) nixos;
   inherit (inputs) aurora;
 
   # Copied from the Mac's /etc/nixos/machine.nix after Aurora's installer has run.
@@ -17,7 +17,7 @@ in {
   };
 
   # NixOS on the MacBook (13-inch M4 Air); `macboob` is the same machine under macOS.
-  flake.modules.nixos.nixboob = {
+  flake.modules.nixos.nixboob = {pkgs, ...}: {
     imports = with nixos;
       [
         aurora.inputs.apple-silicon.nixosModules.default
@@ -25,13 +25,17 @@ in {
         aurora.nixosModules.installed
         aurora.nixosModules.image
 
-        # Not `base`: its bootloader settings conflict with Aurora's.
-        stylix
+        # `base` without its bootloader, which conflicts with Aurora's.
+        inputs.sops-nix.nixosModules.sops
         user
         shell
         nh
         home-manager
-        remote-access
+        cachix
+
+        stylix
+        profile-desktop
+        profile-gaming
       ]
       ++ lib.optional hasMachine machine;
 
@@ -58,33 +62,17 @@ in {
     };
 
     networking.hostName = "nixboob";
+
+    # macOS keeps the hardware clock in UTC; the shared profile's local time is for Windows.
+    time.hardwareClockInLocalTime = lib.mkForce false;
+
     time.timeZone = "America/Los_Angeles";
     i18n.defaultLocale = "en_US.UTF-8";
 
-    home-manager.users.edward = {
-      imports = with homeManager; [
-        base
-        core-packages
-        fish
-        ohmyposh
-        fastfetch
-        tmux
-        git
-        ssh
-        neovim
-        yazi
-        btop
-        bat
-        lazygit
-      ];
+    # For `hms`.
+    environment.systemPackages = [inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.default];
 
-      _module.args.hostname = "nixboob";
-
-      # Home Manager is applied by nixos-rebuild, so both aliases rebuild the system.
-      programs.fish.shellAliases = {
-        hms = "nrs";
-        syu = lib.mkForce "nix flake update --flake ~/.dotnix && nrs";
-      };
-    };
+    # `edward-nixboob` is activated through the standalone Home Manager output, as on g14.
+    home-manager.users = lib.mkForce {};
   };
 }

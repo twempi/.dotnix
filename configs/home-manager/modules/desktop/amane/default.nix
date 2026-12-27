@@ -9,7 +9,8 @@
     inherit (pkgs.stdenv.hostPlatform) system;
 
     # `amane ipc call` is how keybinds and scripts reach the running shell.
-    amane = inputs.amane.packages.${system}.default;
+    # Its flake only outputs x86_64-linux, so ARM builds the same source here.
+    amane = inputs.amane.packages.${system}.default or (pkgs.callPackage ./_cli.nix {amaneSource = inputs.amane;});
     shell = pkgs.callPackage ./_package.nix {amaneSource = inputs.amane;};
 
     dmenu = pkgs.writeShellApplication {
