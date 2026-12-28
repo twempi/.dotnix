@@ -14,10 +14,10 @@
       then "linux"
       else "macos";
     # macOS opens videos and images in its default apps.
-    orOpen = cmd:
+    onMac = macCmd: cmd:
       if isLinux
       then cmd
-      else "open";
+      else macCmd;
   in {
     stylix.targets.yazi.enable = true;
 
@@ -77,9 +77,10 @@
             }
           ];
 
+          # -n gives each video its own mpv; without it the new video replaces the playing one.
           play = [
             {
-              run = "${orOpen videoPlayer} %s";
+              run = "${onMac "open -n" videoPlayer} %s";
               orphan = true;
               desc = "Play video";
               for = os;
@@ -87,7 +88,7 @@
           ];
           image = [
             {
-              run = "${orOpen imageViewer} %s";
+              run = "${onMac "open" imageViewer} %s";
               orphan = true;
               desc = "Open image";
               for = os;
