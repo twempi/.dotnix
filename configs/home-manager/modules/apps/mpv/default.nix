@@ -19,6 +19,8 @@
 
     programs.mpv = {
       enable = true;
+      # The wrapped app starts a second binary, so macOS never remembers its folder permissions.
+      package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin pkgs.mpv-unwrapped;
 
       config = {
         vo = "gpu-next";
