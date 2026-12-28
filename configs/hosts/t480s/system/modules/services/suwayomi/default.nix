@@ -14,6 +14,7 @@
       settings.server = {
         ip = "127.0.0.1";
         port = suwayomiPort;
+        kcefEnabled = false;
 
         flareSolverrEnabled = true;
         flareSolverrUrl = "http://127.0.0.1:8191";
