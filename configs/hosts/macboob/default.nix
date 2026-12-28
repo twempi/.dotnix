@@ -39,6 +39,7 @@ in {
     # GUI apps come from Homebrew so they are native .app bundles that update themselves.
     homebrew = {
       enable = true;
+      enableFishIntegration = true;
       casks = [
         "anki"
         "arduino-ide"
