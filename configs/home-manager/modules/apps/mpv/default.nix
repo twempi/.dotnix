@@ -1,6 +1,21 @@
 {
   flake.modules.homeManager.mpv = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: {
     stylix.targets.mpv.enable = true;
+
+    # macOS counterpart of the mpv entries in the defaults module, which is Linux-only.
+    home.activation = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      mpvDefaultPlayer = lib.hm.dag.entryAfter ["linkGeneration"] ''
+        run /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f ${config.programs.mpv.finalPackage}/Applications/mpv.app
+        run /usr/bin/osascript -l JavaScript ${./set-default-player.js} \
+          mp4 mkv webm mov m4v avi mp3 ogg opus wav flac m4a \
+          || warnEcho "Could not make mpv the default player for every file type"
+      '';
+    };
 
     programs.mpv = {
       enable = true;

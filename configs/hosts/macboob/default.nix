@@ -39,10 +39,6 @@ in {
     # GUI apps come from Homebrew so they are native .app bundles that update themselves.
     homebrew = {
       enable = true;
-      brews = [
-        # The mpv cask is disabled upstream.
-        "mpv"
-      ];
       casks = [
         "anki"
         "arduino-ide"
@@ -111,7 +107,8 @@ in {
           typst
 
           # Apps without a working Homebrew cask, plus apps with Nix-managed config
-          kitty
+          ghostty
+          mpv
           zathura
           spotify-player
           qbittorrent
